@@ -89,7 +89,7 @@
   const state = {
     user: JSON.parse(localStorage.getItem('user_profile') || 'null'),
     activeTab: 'patient',
-    selectedRating: 5,
+    selectedRating: 0,
     selectedTags: [],
     myTicket: localStorage.getItem('my_ticket') || null,
     lastNotifiedTicket: null,
@@ -984,6 +984,18 @@
     }
   }
 
+  function hideSetupAdminModal() {
+    const modal = document.getElementById('setupAdminModal');
+    if (modal) modal.classList.add('hidden');
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      const modal = document.getElementById('setupAdminModal');
+      if (modal && !modal.classList.contains('hidden')) hideSetupAdminModal();
+    }
+  });
+
   async function handleSetupAdmin(e) {
     e.preventDefault();
     const errEl = document.getElementById('setupAdminErrorMsg');
@@ -1008,8 +1020,7 @@
       state.chatSessionId = crypto.randomUUID();
       localStorage.setItem('chat_session_id', state.chatSessionId);
 
-      const modal = document.getElementById('setupAdminModal');
-      if (modal) modal.classList.add('hidden');
+      hideSetupAdminModal();
       const form = document.getElementById('setupAdminForm');
       if (form) form.reset();
 
@@ -1017,11 +1028,18 @@
       showToast(`System initialized! Welcome, ${state.user.full_name || state.user.email}.`, 'success');
       switchTab('analytics');
     } catch (err) {
+      const msg = err.message || 'Administrator setup failed.';
+      // A stale wizard on an already-initialized system dismisses itself
+      if (msg.toLowerCase().includes('already initialized')) {
+        hideSetupAdminModal();
+        showToast('System is already initialized. Please sign in instead.', 'warning');
+        return;
+      }
       if (errEl) {
-        errEl.textContent = err.message || 'Administrator setup failed.';
+        errEl.textContent = msg;
         errEl.classList.remove('hidden');
       } else {
-        showToast(err.message, 'error');
+        showToast(msg, 'error');
       }
     } finally {
       if (submitBtn) submitBtn.disabled = false;
@@ -1317,11 +1335,17 @@
       const isServing = serving && serving !== 'None';
       scServing.textContent = isServing ? serving : 'STANDBY';
       const scRoom = document.getElementById('showcaseRoom');
-      if (scRoom) scRoom.textContent = isServing ? room : 'Room N/A';
+      if (scRoom) {
+        // Room only means something when a ticket is actually being served
+        scRoom.textContent = isServing ? room : '';
+        scRoom.classList.toggle('hidden', !isServing);
+      }
       const scNext = document.getElementById('showcaseNext');
       if (scNext) scNext.textContent = waiting[0] || 'No one waiting';
       const scCount = document.getElementById('showcaseCount');
       if (scCount) scCount.textContent = count;
+      const scEst = document.getElementById('showcaseEst');
+      if (scEst) scEst.textContent = `· Est. wait ${est} min`;
     }
   }
 
@@ -1575,6 +1599,8 @@
       return;
     }
     const priority = document.getElementById('walkinPriority').value || 'normal';
+    const submitBtn = e.target?.querySelector('button[type="submit"]');
+    if (submitBtn) submitBtn.disabled = true;
 
     try {
       let res;
@@ -1642,6 +1668,8 @@
       fetchQueueStatus();
     } catch (err) {
       showToast(`Walk-in ticket failed: ${err.message}`, 'error');
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
     }
   }
 
@@ -1729,6 +1757,13 @@
       }
     } catch (err) {
       console.warn('Failed to load doctors list:', err);
+      // Never leave selects stuck on "Loading available doctors..."
+      const errOpt = '<option value="">Could not load doctors - refresh to retry</option>';
+      if (appSelect) appSelect.innerHTML = errOpt;
+      if (walkTicketSelect) walkTicketSelect.innerHTML = errOpt;
+      if (walkSelect) walkSelect.innerHTML = errOpt;
+      if (callSelect) callSelect.innerHTML = errOpt;
+      if (fbSelect) fbSelect.innerHTML = '<option value="">General Clinic Experience</option>';
     }
   }
 
@@ -1743,6 +1778,8 @@
     const appointmentDate = document.getElementById('appointmentDate').value;
     const timeSlot = document.getElementById('appointmentTimeSlot').value;
     const reason = document.getElementById('appointmentReason').value;
+    const submitBtn = e.target?.querySelector('button[type="submit"]');
+    if (submitBtn) submitBtn.disabled = true;
 
     try {
       const data = await apiFetch(API.appointments.book, {
@@ -1761,8 +1798,14 @@
       loadMyAppointments();
     } catch (err) {
       showToast(`Booking error: ${err.message}`, 'error');
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
     }
   }
+
+  let patientApptCache = [];
+  let patientRxCache = [];
+  let patientInvoiceCache = [];
 
   async function loadMyAppointments() {
     const list = document.getElementById('patientAppointmentsList');
@@ -1773,11 +1816,12 @@
     }
     try {
       const rows = await apiFetch(API.appointments.my);
-      if (!rows || rows.length === 0) {
+      patientApptCache = rows || [];
+      if (patientApptCache.length === 0) {
         list.innerHTML = '<p class="text-stone-600 py-3 text-center">No appointments booked yet.</p>';
         return;
       }
-      list.innerHTML = rows.map(a => {
+      list.innerHTML = patientApptCache.map((a, i) => {
         const isCancelled = a.status === 'cancelled';
         const isCompleted = a.status === 'completed';
         const isPending = a.status === 'pending';
@@ -1787,14 +1831,18 @@
             ? 'bg-emerald-100 text-emerald-800'
             : (isPending ? 'bg-amber-100 text-amber-800' : 'bg-brand-50 text-brand-700'));
         const cancelBtn = (!isCancelled && !isCompleted)
-          ? `<button type="button" onclick="window.ClinicApp.cancelMyAppointment(${a.id})" class="btn btn-outline btn-sm text-rose-700 border-rose-200 hover:bg-rose-50 shrink-0">Cancel</button>`
+          ? `<button type="button" onclick="event.stopPropagation(); window.ClinicApp.openCancelAppointmentModal(${a.id})" class="btn btn-outline btn-sm text-rose-700 border-rose-200 hover:bg-rose-50 shrink-0">Cancel</button>`
+          : '';
+        const cancelReason = isCancelled && a.cancellation_reason
+          ? `<span class="text-[10px] text-stone-500 block mt-1">Reason: ${escapeHTML(a.cancellation_reason)}</span>`
           : '';
         return `
-          <div class="p-3 rounded-xl bg-stone-50 border border-stone-200/80 flex items-center justify-between gap-2">
-            <div class="min-w-0">
+          <div class="p-3 rounded-xl bg-stone-50 border border-stone-200/80 hover:border-brand-300 hover:bg-brand-50/40 transition-colors flex items-center justify-between gap-2">
+            <button type="button" onclick="window.ClinicApp.showMyAppointmentDetail(${i})" class="flex-1 min-w-0 text-left" aria-label="View appointment details">
               <span class="font-bold text-stone-900 block truncate">${escapeHTML(a.appointment_date)} &bull; ${escapeHTML(a.time_slot)}</span>
               <span class="text-[11px] text-stone-600 block truncate">${escapeHTML(a.doctor_name)} (${escapeHTML(a.room_number || 'Room N/A')})</span>
-            </div>
+              ${cancelReason}
+            </button>
             <div class="flex items-center gap-2 shrink-0">
               <span class="pill ${statusCls} uppercase text-[10px] font-bold">${escapeHTML(a.status)}</span>
               ${cancelBtn}
@@ -1807,9 +1855,41 @@
     }
   }
 
-  async function cancelMyAppointment(appointmentId) {
+  let pendingCancelApptId = null;
+
+  function openCancelAppointmentModal(appointmentId) {
+    pendingCancelApptId = appointmentId;
+    const modal = document.getElementById('cancelAppointmentModal');
+    const input = document.getElementById('cancelReasonInput');
+    if (input) input.value = '';
+    if (modal) modal.classList.remove('hidden');
+    if (input) input.focus();
+  }
+
+  function hideCancelAppointmentModal() {
+    const modal = document.getElementById('cancelAppointmentModal');
+    if (modal) modal.classList.add('hidden');
+    pendingCancelApptId = null;
+  }
+
+  async function confirmCancelAppointment(e) {
+    e.preventDefault();
+    const input = document.getElementById('cancelReasonInput');
+    const reason = input ? input.value.trim() : '';
+    if (!reason) {
+      showToast('Please state a reason for cancelling', 'error');
+      return;
+    }
+    if (!pendingCancelApptId) {
+      hideCancelAppointmentModal();
+      return;
+    }
     try {
-      await apiFetch(`${API.appointments.base}/${appointmentId}/cancel`, { method: 'POST' });
+      await apiFetch(`${API.appointments.base}/${pendingCancelApptId}/cancel`, {
+        method: 'POST',
+        body: { reason },
+      });
+      hideCancelAppointmentModal();
       showToast('Appointment cancelled.', 'info');
       loadMyAppointments();
     } catch (err) {
@@ -1826,11 +1906,12 @@
     }
     try {
       const rows = await apiFetch(API.emr.myPrescriptions);
-      if (!rows || rows.length === 0) {
+      patientRxCache = rows || [];
+      if (patientRxCache.length === 0) {
         list.innerHTML = '<p class="text-stone-600 py-3 text-center">No prescriptions issued yet.</p>';
         return;
       }
-      list.innerHTML = rows.map(rx => {
+      list.innerHTML = patientRxCache.map((rx, i) => {
         const medsHtml = (rx.medications || []).map(m =>
           `<div>&bull; <strong>${escapeHTML(m.drug_name || m.name || '')}</strong> ${escapeHTML(m.dosage || '')} &mdash; ${escapeHTML(m.frequency || '')} (${escapeHTML(m.duration || '')})</div>`
         ).join('');
@@ -1838,19 +1919,18 @@
           ? `<img src="${rx.qr_code_image}" alt="Prescription QR code for ${escapeHTML(rx.qr_code_hash)}" class="w-16 h-16 rounded border border-brand-200 bg-white p-0.5 shrink-0">`
           : '';
         return `
-          <div class="p-3 rounded-xl bg-stone-50 border border-stone-200/80 flex items-start justify-between gap-3">
+          <button type="button" onclick="window.ClinicApp.showMyRxDetail(${i})" class="w-full text-left p-3 rounded-xl bg-stone-50 border border-stone-200/80 hover:border-brand-300 hover:bg-brand-50/40 transition-colors flex items-start justify-between gap-3" aria-label="View prescription details">
             <div class="min-w-0 flex-1 space-y-1">
               <div class="flex items-center justify-between gap-2">
                 <span class="font-bold text-stone-900 truncate">${escapeHTML(rx.diagnosis)}</span>
                 <span class="text-[10px] text-stone-600 shrink-0">${escapeHTML(rx.created_at)}</span>
               </div>
               <span class="text-[11px] text-stone-600 block">${escapeHTML(rx.doctor_name)} &bull; ${escapeHTML(rx.specialization || '')}</span>
-              ${rx.notes ? `<p class="text-[11px] text-stone-600">${escapeHTML(rx.notes)}</p>` : ''}
               ${medsHtml ? `<div class="text-[11px] text-brand-800 bg-brand-50 p-2 rounded-lg space-y-0.5">${medsHtml}</div>` : ''}
               <span class="text-[10px] font-mono text-stone-600 block">Rx Code: ${escapeHTML(rx.qr_code_hash)}</span>
             </div>
             ${qrHtml}
-          </div>
+          </button>
         `;
       }).join('');
     } catch (err) {
@@ -1867,23 +1947,24 @@
     }
     try {
       const rows = await apiFetch(API.billing.my);
-      if (!rows || rows.length === 0) {
+      patientInvoiceCache = rows || [];
+      if (patientInvoiceCache.length === 0) {
         list.innerHTML = '<p class="text-stone-600 py-3 text-center">No billing receipts recorded yet.</p>';
         return;
       }
-      list.innerHTML = rows.map(inv => {
+      list.innerHTML = patientInvoiceCache.map((inv, i) => {
         const qrHtml = inv.qr_code_image && inv.qr_code_image.startsWith('data:image/')
           ? `<img src="${inv.qr_code_image}" alt="Receipt QR code for ${escapeHTML(inv.receipt_number)}" class="w-14 h-14 rounded border border-stone-200 bg-white p-0.5 shrink-0">`
           : '';
         return `
-          <div class="p-3 rounded-xl bg-stone-50 border border-stone-200/80 flex items-center justify-between gap-3">
+          <button type="button" onclick="window.ClinicApp.showMyReceiptDetail(${i})" class="w-full text-left p-3 rounded-xl bg-stone-50 border border-stone-200/80 hover:border-brand-300 hover:bg-brand-50/40 transition-colors flex items-center justify-between gap-3" aria-label="View receipt details">
             <div class="min-w-0 flex-1">
               <span class="font-mono font-bold text-stone-900 block truncate">${escapeHTML(inv.receipt_number)}</span>
               <span class="text-[11px] text-stone-600 block">${escapeHTML(inv.paid_at || '')} &bull; ${escapeHTML((inv.payment_method || '').replace('_', ' ').toUpperCase())}</span>
               <span class="text-xs font-extrabold text-brand-700 font-mono tabular-nums mt-0.5 block">${escapeHTML(formatPHP(inv.total_amount || 0))}</span>
             </div>
             ${qrHtml}
-          </div>
+          </button>
         `;
       }).join('');
     } catch (err) {
@@ -2164,6 +2245,9 @@
       }).join('');
     } catch (err) {
       console.warn('Failed to load schedule:', err);
+      // Never leave the roster stuck on "Loading scheduled appointments..."
+      const list = document.getElementById('scheduleList');
+      if (list) list.innerHTML = `<p class="text-xs text-rose-600 py-6 text-center">${escapeHTML(err.message || 'Could not load the schedule')} - press Refresh to retry.</p>`;
     }
   }
 
@@ -2199,7 +2283,17 @@
     selectConsultationPatient(pid, row.getAttribute('data-patient-name') || '');
   });
 
+  function setRxDeskLocked(locked) {
+    const form = document.getElementById('prescriptionForm');
+    const hint = document.getElementById('rxDeskHint');
+    if (form) form.classList.toggle('opacity-50', locked);
+    if (form) form.classList.toggle('pointer-events-none', locked);
+    if (hint) hint.classList.toggle('hidden', !locked);
+  }
+
   function resetDoctorEMRView() {
+    emrRxCache = [];
+    setRxDeskLocked(true);
     const nameEl = document.getElementById('emrName');
     const dobEl = document.getElementById('emrDob');
     const bloodEl = document.getElementById('emrBlood');
@@ -2239,6 +2333,7 @@
     try {
       const emr = await apiFetch(`${API.emr.patient}/${patientId}`);
       state.selectedEmrPatientId = emr.patient_id || patientId;
+      setRxDeskLocked(false);
       const rxInput = document.getElementById('rxPatientId');
       if (rxInput) rxInput.value = state.selectedEmrPatientId;
       document.getElementById('emrName').textContent = emr.name || `Patient #${patientId}`;
@@ -2271,8 +2366,9 @@
         if (!emr.prescriptions || emr.prescriptions.length === 0) {
           rxList.innerHTML = '<p class="text-stone-600 py-2 text-center">No previous prescriptions on file.</p>';
         } else {
-          rxList.innerHTML = emr.prescriptions.map(rx => `
-            <div class="p-2.5 rounded-lg bg-white border border-stone-200 shadow-card">
+          emrRxCache = emr.prescriptions;
+          rxList.innerHTML = emr.prescriptions.map((rx, i) => `
+            <button type="button" onclick="window.ClinicApp.showEmrRxDetail(${i})" class="w-full text-left p-2.5 rounded-lg bg-white border border-stone-200 shadow-card hover:border-brand-300 hover:bg-brand-50/40 transition-colors" aria-label="View prescription details">
               <div class="flex justify-between gap-2 font-semibold text-stone-800">
                 <span class="truncate">Dx: ${escapeHTML(rx.diagnosis)}</span>
                 <span class="text-[10px] text-stone-600 shrink-0">${escapeHTML(rx.created_at)}</span>
@@ -2281,15 +2377,42 @@
               <div class="text-[10px] text-brand-700 bg-brand-50 p-1.5 rounded">
                 ${rx.medications ? rx.medications.map(m => `&bull; ${escapeHTML(m.drug_name || m.name || '')} ${escapeHTML(m.dosage || '')}`).join('<br>') : ''}
               </div>
-            </div>
+            </button>
           `).join('');
         }
       }
     } catch (err) {
       const rxAlert = document.getElementById('rxAllergyBanner');
       if (rxAlert) rxAlert.classList.add('hidden');
+      setRxDeskLocked(true);
       showToast(`EMR lookup failed: ${err.message}`, 'error');
     }
+  }
+
+  let emrRxCache = [];
+
+  function showEmrRxDetail(index) {
+    const rx = emrRxCache[index];
+    if (!rx) return;
+    const medsHtml = (rx.medications || []).map(m =>
+      `<div>&bull; <strong>${escapeHTML(m.drug_name || m.name || '')}</strong> ${escapeHTML(m.dosage || '')} &mdash; ${escapeHTML(m.frequency || '')} (${escapeHTML(m.duration || '')})${m.instructions ? `<span class="block text-[11px] text-stone-600">${escapeHTML(m.instructions)}</span>` : ''}</div>`
+    ).join('');
+    const qrHtml = rx.qr_code_image && rx.qr_code_image.startsWith('data:image/')
+      ? `<img src="${rx.qr_code_image}" alt="Prescription verification QR code" class="w-40 h-40 rounded-xl border border-stone-200 bg-white p-1.5 mx-auto">`
+      : '';
+    openDetailModal('E-Prescription Detail', `
+      <div class="text-center space-y-1.5 pb-3 border-b border-stone-100">
+        ${qrHtml}
+        <span class="text-[10px] text-stone-500 block">Scan to verify this prescription</span>
+        <span class="text-[10px] font-mono text-stone-600 block">Rx Code: ${escapeHTML(rx.qr_code_hash)}</span>
+      </div>
+      <div class="space-y-1.5 text-stone-700">
+        <div class="flex justify-between gap-3"><span class="shrink-0">Diagnosis</span><span class="font-semibold text-stone-900 text-right">${escapeHTML(rx.diagnosis)}</span></div>
+        <div class="flex justify-between gap-3"><span class="shrink-0">Issued</span><span class="text-right">${escapeHTML(rx.created_at)}</span></div>
+      </div>
+      ${rx.notes ? `<div class="mt-2 p-2.5 rounded-lg bg-stone-50 border border-stone-200/80 text-[11px] text-stone-600">${escapeHTML(rx.notes)}</div>` : ''}
+      ${medsHtml ? `<div class="mt-2 text-xs text-brand-800 bg-brand-50 p-2.5 rounded-lg space-y-1">${medsHtml}</div>` : ''}
+    `);
   }
 
   function addMedicationRow() {
@@ -2324,6 +2447,8 @@
     }
     const diagnosis = document.getElementById('rxDiagnosis').value;
     const clinicalNotes = document.getElementById('rxNotes').value;
+    const submitBtn = e.target?.querySelector('button[type="submit"]');
+    if (submitBtn) submitBtn.disabled = true;
 
     const rows = document.querySelectorAll('#medicationsContainer .med-row');
     const medications = [];
@@ -2379,6 +2504,8 @@
       searchPatientEMR(patientId);
     } catch (err) {
       showToast(`Prescription creation failed: ${err.message}`, 'error');
+    } finally {
+      if (submitBtn) submitBtn.disabled = false;
     }
   }
 
@@ -2472,14 +2599,22 @@
     }
   }
 
-  function showReceiptModal(inv) {
+  function openDetailModal(title, html) {
     const modal = document.getElementById('receiptModal');
+    const titleEl = document.getElementById('receiptModalTitle');
     const body = document.getElementById('receiptModalBody');
-    if (!modal || !body || !inv) return;
+    if (!modal || !body) return;
+    if (titleEl) titleEl.textContent = title;
+    body.innerHTML = html;
+    modal.classList.remove('hidden');
+  }
+
+  function showReceiptModal(inv) {
+    if (!inv) return;
     const qrHtml = inv.qr_code_image && inv.qr_code_image.startsWith('data:image/')
       ? `<img src="${inv.qr_code_image}" alt="Receipt QR code for ${escapeHTML(inv.receipt_number)}" class="w-24 h-24 rounded-xl border border-stone-200 bg-white p-1 mx-auto">`
       : '';
-    body.innerHTML = `
+    openDetailModal('Itemized Official Receipt', `
       <div class="text-center space-y-2 pb-3 border-b border-stone-100">
         ${qrHtml}
         <span class="font-mono font-bold text-sm text-stone-900 block">${escapeHTML(inv.receipt_number)}</span>
@@ -2495,8 +2630,68 @@
         <span>Total Paid (${escapeHTML((inv.payment_method || '').replace('_', ' ').toUpperCase())})</span>
         <span class="font-mono tabular-nums text-brand-700">${escapeHTML(formatPHP(inv.total_amount || 0))}</span>
       </div>
-    `;
-    modal.classList.remove('hidden');
+    `);
+  }
+
+  function showMyReceiptDetail(index) {
+    showReceiptModal(patientInvoiceCache[index]);
+  }
+
+  function showMyRxDetail(index) {
+    const rx = patientRxCache[index];
+    if (!rx) return;
+    const medsHtml = (rx.medications || []).map(m =>
+      `<div>&bull; <strong>${escapeHTML(m.drug_name || m.name || '')}</strong> ${escapeHTML(m.dosage || '')} &mdash; ${escapeHTML(m.frequency || '')} (${escapeHTML(m.duration || '')})</div>`
+    ).join('');
+    const qrHtml = rx.qr_code_image && rx.qr_code_image.startsWith('data:image/')
+      ? `<img src="${rx.qr_code_image}" alt="Prescription verification QR code" class="w-40 h-40 rounded-xl border border-stone-200 bg-white p-1.5 mx-auto">`
+      : '';
+    openDetailModal('E-Prescription Detail', `
+      <div class="text-center space-y-1.5 pb-3 border-b border-stone-100">
+        ${qrHtml}
+        <span class="text-[10px] text-stone-500 block">Scan to verify this prescription</span>
+        <span class="text-[10px] font-mono text-stone-600 block">Rx Code: ${escapeHTML(rx.qr_code_hash)}</span>
+      </div>
+      <div class="space-y-1.5 text-stone-700">
+        <div class="flex justify-between gap-3"><span class="shrink-0">Diagnosis</span><span class="font-semibold text-stone-900 text-right">${escapeHTML(rx.diagnosis)}</span></div>
+        <div class="flex justify-between gap-3"><span class="shrink-0">Issued</span><span class="text-right">${escapeHTML(rx.created_at)}</span></div>
+        <div class="flex justify-between gap-3"><span class="shrink-0">Physician</span><span class="text-right">${escapeHTML(rx.doctor_name)}${rx.specialization ? ` (${escapeHTML(rx.specialization)})` : ''}</span></div>
+      </div>
+      ${rx.notes ? `<div class="mt-2 p-2.5 rounded-lg bg-stone-50 border border-stone-200/80 text-[11px] text-stone-600">${escapeHTML(rx.notes)}</div>` : ''}
+      ${medsHtml ? `<div class="mt-2 text-xs text-brand-800 bg-brand-50 p-2.5 rounded-lg space-y-1">${medsHtml}</div>` : ''}
+    `);
+  }
+
+  function showMyAppointmentDetail(index) {
+    const a = patientApptCache[index];
+    if (!a) return;
+    const isCancelled = a.status === 'cancelled';
+    const isCompleted = a.status === 'completed';
+    const isPending = a.status === 'pending';
+    const statusCls = isCancelled
+      ? 'bg-stone-100 text-stone-600'
+      : (isCompleted
+        ? 'bg-emerald-100 text-emerald-800'
+        : (isPending ? 'bg-amber-100 text-amber-800' : 'bg-brand-50 text-brand-700'));
+    const statusNote = isPending
+      ? '<div class="mt-2 text-[11px] text-amber-800 bg-amber-50 border border-amber-200 p-2.5 rounded-lg">Awaiting doctor approval. You will see it confirmed in this list once approved.</div>'
+      : '';
+    const cancelReason = isCancelled && a.cancellation_reason
+      ? `<div class="flex justify-between gap-3"><span class="shrink-0">Cancellation Reason</span><span class="text-right">${escapeHTML(a.cancellation_reason)}</span></div>`
+      : '';
+    openDetailModal('Appointment Detail', `
+      <div class="space-y-1.5 text-stone-700 text-xs">
+        <div class="flex justify-between items-center gap-3 pb-2 border-b border-stone-100">
+          <span class="font-bold text-stone-900 text-sm">${escapeHTML(a.appointment_date)} &bull; ${escapeHTML(a.time_slot)}</span>
+          <span class="pill ${statusCls} uppercase text-[10px] font-bold">${escapeHTML(a.status)}</span>
+        </div>
+        <div class="flex justify-between gap-3"><span class="shrink-0">Physician</span><span class="text-right">${escapeHTML(a.doctor_name)}</span></div>
+        <div class="flex justify-between gap-3"><span class="shrink-0">Consultation Room</span><span class="text-right">${escapeHTML(a.room_number || 'N/A')}</span></div>
+        <div class="flex justify-between gap-3"><span class="shrink-0">Reason for Visit</span><span class="text-right">${escapeHTML(a.reason || 'Not provided')}</span></div>
+        ${cancelReason}
+      </div>
+      ${statusNote}
+    `);
   }
 
   function hideReceiptModal() {
@@ -2539,6 +2734,8 @@
       b.classList.toggle('text-amber-400', active);
       b.classList.toggle('text-stone-300', !active);
       b.setAttribute('aria-pressed', String(active));
+      const use = b.querySelector('use');
+      if (use) use.setAttribute('href', active ? '#i-star-solid' : '#i-star');
     });
   }
 
@@ -2561,11 +2758,17 @@
       openLoginGateway('login', 'patient');
       return;
     }
+    if (!state.selectedRating) {
+      showToast('Please tap a star to rate your visit first', 'error');
+      return;
+    }
     const comment = document.getElementById('feedbackComment').value;
     const rating = state.selectedRating;
     const tags = state.selectedTags;
     const docVal = document.getElementById('feedbackDoctorSelect')?.value;
     const doctorId = docVal ? parseInt(docVal, 10) : null;
+    const submitBtn = e.target?.querySelector('button[type="submit"]');
+    if (submitBtn) submitBtn.disabled = true;
 
     try {
       const data = await apiFetch(API.feedback.submit, {
@@ -2602,7 +2805,7 @@
       }
       showToast('Thank you! Feedback analyzed successfully.', 'success');
       document.getElementById('feedbackForm').reset();
-      setStarRating(5);
+      setStarRating(0);
       // Reset tags so the next submission doesn't inherit the previous review's chips
       state.selectedTags = [];
       document.querySelectorAll('#feedbackTagsGroup .chip').forEach(chip => {
@@ -2610,6 +2813,9 @@
       });
     } catch (err) {
       showToast(`Feedback submission failed: ${err.message}`, 'error');
+    } finally {
+      const submitBtn = e.target?.querySelector('button[type="submit"]');
+      if (submitBtn) submitBtn.disabled = false;
     }
   }
 
@@ -3611,7 +3817,8 @@
     // Inspect deployment status: reveal demo logins only in DEMO_MODE, and
     // show First-Run Administrator Setup when no admin exists yet.
     fetch(API.auth.setupStatus).then(r => r.json()).then(s => {
-      if (!s) return;
+      // An error body (e.g. during a server restart) must never open the wizard
+      if (!s || typeof s.initialized !== 'boolean') return;
       if (s.demo_mode) {
         demoMode = true;
         const row = document.getElementById('demoLoginRow');
@@ -3619,7 +3826,7 @@
       }
       const setupModal = document.getElementById('setupAdminModal');
       if (setupModal) {
-        setupModal.classList.toggle('hidden', Boolean(s.initialized));
+        setupModal.classList.toggle('hidden', s.initialized);
       }
     }).catch(() => {});
 
@@ -3630,9 +3837,12 @@
       chatLauncher.addEventListener('touchstart', initChatWebSocket, { once: true, passive: true });
     }
 
-    // Default appointment date to clinic today (UTC+8)
+    // Default appointment date to clinic today (UTC+8); min blocks past dates client-side
     const appDate = document.getElementById('appointmentDate');
-    if (appDate) appDate.value = clinicTodayISO();
+    if (appDate) {
+      appDate.value = clinicTodayISO();
+      appDate.min = clinicTodayISO();
+    }
 
     // Restore persisted ticket card
     if (state.myTicket) {
@@ -3680,6 +3890,7 @@
     handlePortalRegister,
     showProfileModal,
     hideProfileModal,
+    hideSetupAdminModal,
     handleProfileUpdate,
     selectProfileGender,
     selectProfileBlood,
@@ -3700,7 +3911,12 @@
     registerWalkin,
     submitAppointment,
     loadMyAppointments,
-    cancelMyAppointment,
+    showMyAppointmentDetail,
+    showMyRxDetail,
+    showMyReceiptDetail,
+    openCancelAppointmentModal,
+    hideCancelAppointmentModal,
+    confirmCancelAppointment,
     loadMyPrescriptions,
     loadMyInvoices,
     loadStaffAppointments,
@@ -3713,6 +3929,7 @@
     loadDoctorSchedule,
     selectConsultationPatient,
     searchPatientEMR,
+    showEmrRxDetail,
     addMedicationRow,
     generatePrescription,
     calculateBillPreview,

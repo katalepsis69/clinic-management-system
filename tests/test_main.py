@@ -148,7 +148,7 @@ def test_boot_avoids_double_reload_and_skeleton_jump():
 def test_signup_layout_and_pending_approval_ui():
     res = client.get("/")
     assert res.status_code == 200
-    assert 'id="loginSplitGrid" class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-5 gap-6 lg:gap-8 items-start"' in res.text
+    assert 'id="loginSplitGrid" class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-5 gap-6 lg:gap-8 items-center"' in res.text
     assert 'id="portalLoginInfoMsg"' in res.text
     assert '<option value="admin">Administrator</option>' in res.text
 
@@ -242,4 +242,4 @@ def test_qr_generator_and_panel_feature_hooks():
     assert "Anonymous Patient" in res_app.text
     assert "Patient ID: #" not in res_app.text
     assert res_app.headers.get("Cache-Control") == "no-cache"
-    assert '/static/app.js?v=2.18.0' in res_html.text
+    assert '/static/app.js?v=2.18.14' in res_html.text

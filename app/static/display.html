@@ -52,13 +52,13 @@
   <!-- TV center display: NOW SERVING -->
   <main class="my-auto py-6 sm:py-8">
     <div class="max-w-5xl mx-auto">
-      <div id="servingCard" class="called-highlight bg-[#1a211d]/90 border-2 border-[#2e3b31] rounded-3xl p-6 sm:p-8 md:p-12 text-center shadow-2xl backdrop-blur-md transition-all duration-300">
+      <div id="servingCard" class="bg-[#1a211d]/90 border-2 border-[#2e3b31] rounded-3xl p-6 sm:p-8 md:p-12 text-center shadow-2xl backdrop-blur-md transition-all duration-300">
         <div class="flex items-center justify-center gap-3 mb-2">
-          <span id="servingDot" class="w-3 h-3 sm:w-4 sm:h-4 rounded-full bg-brand-400/60" aria-hidden="true"></span>
-          <span id="servingLabel" class="text-base sm:text-lg md:text-2xl font-extrabold uppercase tracking-widest text-brand-400">NOW SERVING</span>
+          <span id="servingDot" class="w-3 h-3 sm:w-4 sm:h-4 rounded-full bg-amber-400/70 animate-pulse" aria-hidden="true"></span>
+          <span id="servingLabel" class="text-base sm:text-lg md:text-2xl font-extrabold uppercase tracking-widest text-brand-400">CLINIC QUEUE</span>
         </div>
 
-        <div id="displayTicket" class="tv-ticket font-black text-stone-400 tracking-wider my-3 sm:my-4 font-mono tabular-nums">
+        <div id="displayTicket" class="text-4xl sm:text-6xl md:text-7xl font-extrabold text-amber-400 tracking-wider my-4 font-sans">
           STANDBY
         </div>
 
@@ -66,12 +66,15 @@
           <span id="displayRoomPrefix"></span><span id="displayRoom" class="text-stone-300 font-semibold">Waiting for next patient call</span>
         </div>
       </div>
+
+      <!-- Concurrent consultations (other doctors currently with a patient) -->
+      <div id="inConsultStrip" class="hidden mt-5 flex flex-wrap items-center justify-center gap-2.5"></div>
     </div>
   </main>
 
-  <!-- TV lower section: upcoming waiting queue -->
+  <!-- TV lower section: waiting overview, upcoming queue, recently completed -->
   <footer class="border-t border-[#232c25] pt-4 sm:pt-6">
-    <div class="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 items-stretch">
+    <div class="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 items-stretch">
       <!-- Waiting overview -->
       <div class="bg-[#1a211d] p-4 sm:p-5 rounded-2xl border border-[#2e3b31]">
         <span class="text-xs font-bold uppercase tracking-wider text-stone-400 block mb-1">Total Waiting</span>
@@ -83,16 +86,24 @@
       </div>
 
       <!-- Upcoming tickets grid -->
-      <div class="sm:col-span-2 lg:col-span-3 bg-[#1a211d] p-4 sm:p-5 rounded-2xl border border-[#2e3b31]">
+      <div class="bg-[#1a211d] p-4 sm:p-5 rounded-2xl border border-[#2e3b31]">
         <div class="flex justify-between items-center mb-2 gap-3">
           <span class="text-xs font-bold uppercase tracking-wider text-stone-400">Upcoming Waiting Numbers</span>
-          <span class="text-[11px] text-brand-400 font-mono flex items-center gap-1.5 shrink-0">
-            <span class="w-2 h-2 rounded-full bg-brand-400 animate-pulse" aria-hidden="true"></span> Live Synchronized
+          <span id="syncIndicator" class="text-[11px] font-mono flex items-center gap-1.5 shrink-0 text-stone-400">
+            <span class="w-2 h-2 rounded-full bg-stone-500" aria-hidden="true"></span> <span id="syncText">Connecting&hellip;</span>
           </span>
         </div>
 
         <div id="displayWaitingList" class="flex flex-wrap gap-2.5 min-h-[48px] items-center">
           <span class="text-xs text-stone-400">No patients waiting in queue.</span>
+        </div>
+      </div>
+
+      <!-- Recently completed consultations -->
+      <div class="bg-[#1a211d] p-4 sm:p-5 rounded-2xl border border-[#2e3b31]">
+        <span class="text-xs font-bold uppercase tracking-wider text-stone-400 block mb-2">Recently Completed</span>
+        <div id="displayCompletedList" class="space-y-1.5 min-h-[48px]">
+          <span class="text-xs text-stone-400">No consultations completed yet today.</span>
         </div>
       </div>
     </div>
@@ -210,9 +221,14 @@
       }
     }
 
+    // ponytail: tickets are server-generated but escaped anyway — defense in depth
+    const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+
     function renderQueue(data) {
       const current = data.currently_serving;
       const isServing = current && current !== 'None' && current !== 'STANDBY';
+      const servingStatus = data.currently_serving_status || 'called';
+      const inConsult = data.in_consultation_tickets || [];
       const room = data.currently_serving_room || 'Room N/A';
       const waiting = data.waiting_tickets || [];
       const waitCount = data.waiting_count !== undefined ? data.waiting_count : waiting.length;
@@ -223,12 +239,29 @@
       const roomPrefixEl = document.getElementById('displayRoomPrefix');
       const cardEl = document.getElementById('servingCard');
       const dotEl = document.getElementById('servingDot');
+      const labelEl = document.getElementById('servingLabel');
+      const stripEl = document.getElementById('inConsultStrip');
       const countEl = document.getElementById('displayWaitingCount');
       const estEl = document.getElementById('displayEstWait');
       const listEl = document.getElementById('displayWaitingList');
 
       if (ticketEl && roomEl) {
-        if (isServing) {
+        if (isServing && servingStatus === 'in_consultation') {
+          // Doctor is with a patient; nobody is waiting to be seated.
+          if (labelEl) labelEl.textContent = 'IN CONSULTATION';
+          ticketEl.textContent = current;
+          ticketEl.className = 'tv-ticket font-black text-white tracking-wider my-3 sm:my-4 font-mono tabular-nums';
+          if (roomPrefixEl) roomPrefixEl.textContent = 'Consultation in progress \u00b7 ';
+          roomEl.textContent = room;
+          roomEl.className = 'text-white font-extrabold';
+          if (cardEl) {
+            cardEl.classList.remove('border-[#2e3b31]', 'called-highlight');
+            cardEl.classList.add('border-brand-500');
+          }
+          if (dotEl) dotEl.className = 'w-3 h-3 sm:w-4 sm:h-4 rounded-full bg-brand-400';
+        } else if (isServing) {
+          // Freshly called: chime, glow, and direct the patient to the room.
+          if (labelEl) labelEl.textContent = 'NOW SERVING';
           ticketEl.textContent = current;
           ticketEl.className = 'tv-ticket font-black text-white tracking-wider my-3 sm:my-4 font-mono tabular-nums';
           if (roomPrefixEl) roomPrefixEl.textContent = 'Please proceed to ';
@@ -236,25 +269,36 @@
           roomEl.className = 'text-white font-extrabold';
           if (cardEl) {
             cardEl.classList.remove('border-[#2e3b31]');
-            cardEl.classList.add('border-brand-500');
+            cardEl.classList.add('border-brand-500', 'called-highlight');
           }
-          if (dotEl) {
-            dotEl.className = 'w-3 h-3 sm:w-4 sm:h-4 rounded-full bg-brand-400 animate-ping';
-          }
+          if (dotEl) dotEl.className = 'w-3 h-3 sm:w-4 sm:h-4 rounded-full bg-brand-400 animate-ping';
         } else {
+          if (labelEl) labelEl.textContent = 'CLINIC QUEUE';
           ticketEl.textContent = 'STANDBY';
           ticketEl.className = 'text-4xl sm:text-6xl md:text-7xl font-extrabold text-amber-400 tracking-wider my-4 font-sans';
           if (roomPrefixEl) roomPrefixEl.textContent = '';
           roomEl.textContent = 'Waiting for next patient call';
           roomEl.className = 'text-stone-300 font-semibold text-base sm:text-xl';
           if (cardEl) {
-            cardEl.classList.remove('border-brand-500');
+            cardEl.classList.remove('border-brand-500', 'called-highlight');
             cardEl.classList.add('border-[#2e3b31]');
           }
-          if (dotEl) {
-            dotEl.className = 'w-3 h-3 sm:w-4 sm:h-4 rounded-full bg-amber-400/70 animate-pulse';
-          }
+          if (dotEl) dotEl.className = 'w-3 h-3 sm:w-4 sm:h-4 rounded-full bg-amber-400/70 animate-pulse';
         }
+      }
+
+      // Concurrent consultations shown alongside the called ticket
+      if (stripEl) {
+        const chips = (isServing && servingStatus === 'called')
+          ? inConsult
+          : inConsult.filter(t => t.ticket_number !== current);
+        stripEl.classList.toggle('hidden', chips.length === 0);
+        stripEl.innerHTML = chips.map(t => `
+          <div class="px-4 py-1.5 rounded-xl bg-[#1f2a22] border border-emerald-500/40 text-sm font-bold font-mono text-emerald-300 flex items-center gap-2">
+            <span class="text-[10px] font-sans font-semibold uppercase tracking-wider text-stone-300">In Consultation</span>
+            <span>${esc(t.ticket_number)} &middot; ${esc(t.room_number || 'Room N/A')}</span>
+          </div>
+        `).join('');
       }
 
       if (countEl) countEl.textContent = waitCount;
@@ -263,7 +307,7 @@
       if (estEl) estEl.textContent = waitMins + ' mins';
 
       // Chime once if new patient called (deduplicated via notifyNewServing)
-      if (isServing && lastServing !== null && current !== lastServing) {
+      if (isServing && servingStatus === 'called' && lastServing !== null && current !== lastServing) {
         notifyNewServing(current);
       }
       lastServing = isServing ? current : null;
@@ -272,12 +316,25 @@
         if (waiting.length === 0) {
           listEl.innerHTML = '<span class="text-xs text-stone-300">No patients waiting in queue.</span>';
         } else {
-          // ponytail: tickets are server-generated but escaped anyway — defense in depth
-          const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
           listEl.innerHTML = waiting.map((t, idx) => `
             <div class="px-3.5 py-1.5 rounded-xl bg-[#232c25] border border-[#344337] text-sm font-bold font-mono text-brand-300 flex items-center gap-2">
               <span class="text-[10px] text-stone-300 font-sans">#${idx + 1}</span>
               <span>${esc(t)}</span>
+            </div>
+          `).join('');
+        }
+      }
+
+      const doneEl = document.getElementById('displayCompletedList');
+      if (doneEl) {
+        const done = data.recently_completed_tickets || [];
+        if (done.length === 0) {
+          doneEl.innerHTML = '<span class="text-xs text-stone-400">No completed consultations yet.</span>';
+        } else {
+          doneEl.innerHTML = done.map(t => `
+            <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-[#232c25] border border-[#344337]">
+              <span class="text-sm font-bold font-mono text-stone-200">${esc(t.ticket_number)}</span>
+              <span class="text-[11px] text-stone-400 font-sans">${esc(t.room_number || 'Room N/A')}${t.completed_at ? ` &bull; ${esc(t.completed_at)}` : ''}</span>
             </div>
           `).join('');
         }
@@ -296,6 +353,22 @@
       }
     }
 
+    function setSyncIndicator(state) {
+      const dot = document.querySelector('#syncIndicator span');
+      const text = document.getElementById('syncText');
+      if (!text) return;
+      if (state === 'live') {
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-brand-400 animate-pulse';
+        text.innerHTML = 'Live Synchronized';
+      } else if (state === 'polling') {
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        text.innerHTML = 'Polling&hellip;';
+      } else {
+        if (dot) dot.className = 'w-2 h-2 rounded-full bg-stone-500';
+        text.innerHTML = 'Connecting&hellip;';
+      }
+    }
+
     // WebSocket connection with exponential backoff reconnect
     let ws = null;
     let wsRetryMs = 1000;
@@ -307,6 +380,7 @@
 
       ws.onopen = () => {
         wsRetryMs = 1000;
+        setSyncIndicator('live');
         fetchQueueStatus();
       };
 
@@ -323,6 +397,7 @@
       };
 
       ws.onclose = () => {
+        setSyncIndicator('polling');
         setTimeout(connectWS, wsRetryMs);
         wsRetryMs = Math.min(wsRetryMs * 2, 15000);
       };

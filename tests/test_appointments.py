@@ -440,6 +440,48 @@ def test_book_appointment_invalid_date_format(db_session):
     assert "date format" in resp.json()["detail"].lower()
 
 
+def test_book_appointment_past_date_rejected(db_session):
+    u_doc = User(
+        email="dr.past@clinic.test",
+        hashed_password="pw",
+        full_name="Dr. Past",
+        role=UserRole.DOCTOR,
+    )
+    u_pat = User(
+        email="pat.past@clinic.test",
+        hashed_password="pw",
+        full_name="Pat Past",
+        role=UserRole.PATIENT,
+    )
+    db_session.add_all([u_doc, u_pat])
+    db_session.commit()
+
+    doc = Doctor(
+        user_id=u_doc.id,
+        specialization="General",
+        license_number="LIC-140",
+        room_number="Room 110",
+        is_available=True,
+    )
+    pat = Patient(user_id=u_pat.id)
+    db_session.add_all([doc, pat])
+    db_session.commit()
+
+    token = create_access_token({"sub": u_pat.email, "role": u_pat.role.value})
+    resp = client.post(
+        "/api/appointments/book",
+        json={
+            "doctor_id": doc.id,
+            "appointment_date": (CLINIC - timedelta(days=1)).isoformat(),
+            "time_slot": "09:00 - 09:30",
+        },
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    assert resp.status_code == 400
+    assert resp.json()["detail"] == "Appointment date cannot be in the past"
+    assert db_session.query(Appointment).count() == 0
+
+
 # --- Doctor Schedule Tests ---
 
 def test_get_doctor_schedule_default_date_today(db_session):
@@ -633,20 +675,34 @@ def test_cancel_appointment_by_owner_patient(db_session):
     db_session.add(u_other)
     db_session.commit()
     other_token = create_access_token({"sub": u_other.email, "role": "patient"})
-    res_forbidden = client.post(f"/api/appointments/{appt_id}/cancel", headers={"Authorization": f"Bearer {other_token}"})
+    res_forbidden = client.post(
+        f"/api/appointments/{appt_id}/cancel",
+        json={"reason": "Not my appointment"},
+        headers={"Authorization": f"Bearer {other_token}"},
+    )
     assert res_forbidden.status_code == 403
 
     # Owner cancels -> CANCELLED, then the same slot is bookable again
-    res = client.post(f"/api/appointments/{appt_id}/cancel", headers={"Authorization": f"Bearer {token}"})
+    res = client.post(
+        f"/api/appointments/{appt_id}/cancel",
+        json={"reason": "Schedule conflict at work"},
+        headers={"Authorization": f"Bearer {token}"},
+    )
     assert res.status_code == 200
     assert res.json()["appointment_status"] == "cancelled"
-    assert db_session.query(Appointment).filter(Appointment.id == appt_id).first().status == AppointmentStatus.CANCELLED
+    cancelled = db_session.query(Appointment).filter(Appointment.id == appt_id).first()
+    assert cancelled.status == AppointmentStatus.CANCELLED
+    assert cancelled.cancellation_reason == "Schedule conflict at work"
 
     rebook = _book(client, token, doc.id)
     assert rebook.status_code == 200
 
     # Double cancel -> 409
-    res2 = client.post(f"/api/appointments/{appt_id}/cancel", headers={"Authorization": f"Bearer {token}"})
+    res2 = client.post(
+        f"/api/appointments/{appt_id}/cancel",
+        json={"reason": "Trying again"},
+        headers={"Authorization": f"Bearer {token}"},
+    )
     assert res2.status_code == 409
 
 
@@ -666,14 +722,52 @@ def test_cancel_appointment_by_staff_and_missing(db_session):
     booked = _book(client, token, doc.id)
     appt_id = booked.json()["appointment_id"]
 
-    res = client.post(f"/api/appointments/{appt_id}/cancel", headers=staff_headers)
+    res = client.post(f"/api/appointments/{appt_id}/cancel", json={"reason": "Doctor out sick"}, headers=staff_headers)
     assert res.status_code == 200
 
-    res_missing = client.post("/api/appointments/999999/cancel", headers=staff_headers)
+    res_missing = client.post("/api/appointments/999999/cancel", json={"reason": "No show"}, headers=staff_headers)
     assert res_missing.status_code == 404
 
-    res_anon = client.post(f"/api/appointments/{appt_id}/cancel")
+    res_anon = client.post(f"/api/appointments/{appt_id}/cancel", json={"reason": "Anonymous"})
     assert res_anon.status_code == 401
+
+
+def test_cancel_appointment_requires_reason(db_session):
+    u_doc = User(email="dr.why@clinic.test", hashed_password="pw", full_name="Dr. Why", role=UserRole.DOCTOR)
+    u_pat = User(email="pat.why@clinic.test", hashed_password="pw", full_name="Pat Why", role=UserRole.PATIENT)
+    db_session.add_all([u_doc, u_pat])
+    db_session.commit()
+    doc = Doctor(user_id=u_doc.id, specialization="General", license_number="L3", room_number="R3")
+    pat = Patient(user_id=u_pat.id)
+    db_session.add_all([doc, pat])
+    db_session.commit()
+
+    token = create_access_token({"sub": u_pat.email, "role": "patient"})
+    booked = _book(client, token, doc.id)
+    appt_id = booked.json()["appointment_id"]
+    headers = {"Authorization": f"Bearer {token}"}
+
+    # Missing body and blank reason are both rejected before any status change
+    res_no_body = client.post(f"/api/appointments/{appt_id}/cancel", headers=headers)
+    assert res_no_body.status_code == 422
+    res_blank = client.post(
+        f"/api/appointments/{appt_id}/cancel",
+        json={"reason": "   "},
+        headers=headers,
+    )
+    assert res_blank.status_code == 422
+    assert db_session.query(Appointment).filter(Appointment.id == appt_id).first().status == AppointmentStatus.PENDING
+
+    # Valid reason cancels and surfaces in the patient's own list
+    res = client.post(
+        f"/api/appointments/{appt_id}/cancel",
+        json={"reason": "Feeling better, rescheduling later"},
+        headers=headers,
+    )
+    assert res.status_code == 200
+    rows = client.get("/api/appointments/my", headers=headers).json()
+    assert rows[0]["status"] == "cancelled"
+    assert rows[0]["cancellation_reason"] == "Feeling better, rescheduling later"
 
 
 def test_get_my_appointments_patient_only(db_session):

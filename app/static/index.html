@@ -47,6 +47,7 @@
     <symbol id="i-ticket" viewBox="0 0 256 256"><line x1="96" y1="56" x2="96" y2="200" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><path d="M24,160a32,32,0,0,0,0-64V64a8,8,0,0,1,8-8H224a8,8,0,0,1,8,8V96a32,32,0,0,0,0,64v32a8,8,0,0,1-8,8H32a8,8,0,0,1-8-8Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/></symbol>
     <symbol id="i-bell" viewBox="0 0 256 256"><path d="M96,192a32,32,0,0,0,64,0" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><path d="M56,104a72,72,0,0,1,144,0c0,35.82,8.3,64.6,14.9,76A8,8,0,0,1,208,192H48a8,8,0,0,1-6.88-12C47.71,168.6,56,139.81,56,104Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/></symbol>
     <symbol id="i-star" viewBox="0 0 256 256"><path d="M128,189.09l54.72,33.65a8.4,8.4,0,0,0,12.52-9.17l-14.88-62.79,48.7-42A8.46,8.46,0,0,0,224.27,94L160.36,88.8,135.74,29.2a8.36,8.36,0,0,0-15.48,0L95.64,88.8,31.73,94a8.46,8.46,0,0,0-4.79,14.83l48.7,42L60.76,213.57a8.4,8.4,0,0,0,12.52,9.17Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/></symbol>
+    <symbol id="i-star-solid" viewBox="0 0 256 256"><path d="M128,189.09l54.72,33.65a8.4,8.4,0,0,0,12.52-9.17l-14.88-62.79,48.7-42A8.46,8.46,0,0,0,224.27,94L160.36,88.8,135.74,29.2a8.36,8.36,0,0,0-15.48,0L95.64,88.8,31.73,94a8.46,8.46,0,0,0-4.79,14.83l48.7,42L60.76,213.57a8.4,8.4,0,0,0,12.52,9.17Z" fill="currentColor" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="12"/></symbol>
     <symbol id="i-message" viewBox="0 0 256 256"><circle cx="128" cy="128" r="12"/><circle cx="84" cy="128" r="12"/><circle cx="172" cy="128" r="12"/><path d="M79.93,211.11a96,96,0,1,0-35-35h0L32.42,213.46a8,8,0,0,0,10.12,10.12l37.39-12.47Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/></symbol>
     <symbol id="i-x" viewBox="0 0 256 256"><line x1="200" y1="56" x2="56" y2="200" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><line x1="200" y1="200" x2="56" y2="56" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/></symbol>
     <symbol id="i-send" viewBox="0 0 256 256"><line x1="108" y1="148" x2="160" y2="96" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/><path d="M223.69,42.18a8,8,0,0,0-9.87-9.87l-192,58.22a8,8,0,0,0-1.25,14.93L108,148l42.54,87.42a8,8,0,0,0,14.93-1.25Z" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="16"/></symbol>
@@ -161,155 +162,20 @@
   <div id="toastContainer" class="fixed top-16 left-4 right-4 sm:left-auto sm:right-4 sm:w-80 z-[70] flex flex-col gap-2 pointer-events-none" role="status" aria-live="polite"></div>
 
   <!-- Main content with responsive mobile bottom clearance -->
-  <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-8 pb-24 sm:pb-8">
+  <main class="flex-1 w-full px-4 sm:px-6 lg:px-8 py-6 lg:py-8 pb-24 sm:pb-8">
 
     <!-- ================================================================= -->
     <!-- APP SKELETON LOADER (Zero-Flicker Hospitality Wellness Boot Screen) -->
     <!-- ================================================================= -->
-    <div id="appSkeletonLoader" role="status" aria-live="polite" aria-label="Loading clinic portal..." class="w-full space-y-6">
-      
-      <!-- Top Eyebrow / Hero Skeleton -->
-      <div class="card card-pad border-stone-200/80 bg-white shadow-sm flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-        <div class="flex items-center gap-3.5 w-full sm:w-auto">
-          <div class="w-12 h-12 rounded-2xl skeleton-shimmer shrink-0 border border-stone-200/40"></div>
-          <div class="space-y-2 flex-1 sm:w-64">
-            <div class="h-5 w-48 rounded-lg skeleton-shimmer"></div>
-            <div class="h-3.5 w-32 rounded-md skeleton-shimmer"></div>
-          </div>
+    <div id="appSkeletonLoader" role="status" aria-live="polite" aria-label="Loading clinic portal..." class="w-full py-16 sm:py-24">
+      <div class="max-w-md mx-auto text-center space-y-4">
+        <div class="w-14 h-14 rounded-2xl bg-brand-600 text-white flex items-center justify-center mx-auto shadow-lift" aria-hidden="true">
+          <svg class="icon w-7 h-7"><use href="#i-cross"/></svg>
         </div>
-        <div class="flex items-center gap-2 w-full sm:w-auto">
-          <div class="h-9 w-28 rounded-full skeleton-shimmer"></div>
-          <div class="h-9 w-32 rounded-full skeleton-shimmer"></div>
+        <p class="text-sm font-semibold text-stone-600">Loading clinic portal&hellip;</p>
+        <div class="h-1.5 w-40 mx-auto rounded-full bg-stone-200 overflow-hidden">
+          <div class="h-full w-1/2 rounded-full bg-brand-500 skeleton-shimmer"></div>
         </div>
-      </div>
-
-      <!-- 2-Column Responsive Bento Grid Skeleton -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        
-        <!-- Left Column: Queue & Live Triage Skeleton (6 cols) -->
-        <div class="lg:col-span-6 space-y-6">
-          
-          <!-- Outer Shell Double-Bezel -->
-          <div class="rounded-3xl border border-stone-200/70 p-1.5 bg-stone-100/60 shadow-sm">
-            <div class="card card-pad border-stone-100 bg-white shadow-none space-y-4">
-              <!-- Card Header -->
-              <div class="flex items-center gap-3 pb-3 border-b border-stone-100">
-                <div class="w-9 h-9 rounded-xl skeleton-shimmer shrink-0 border border-stone-200/40"></div>
-                <div class="space-y-1.5 flex-1">
-                  <div class="h-4 w-36 rounded-md skeleton-shimmer"></div>
-                  <div class="h-3 w-48 rounded-md skeleton-shimmer"></div>
-                </div>
-              </div>
-
-              <!-- Now Serving TV Box Skeleton -->
-              <div class="p-6 rounded-2xl bg-stone-900 border border-stone-800 text-center space-y-3">
-                <div class="h-3 w-28 mx-auto rounded-full skeleton-dark"></div>
-                <div class="h-10 w-44 mx-auto rounded-xl skeleton-dark"></div>
-                <div class="h-3 w-36 mx-auto rounded-full skeleton-dark"></div>
-              </div>
-
-              <!-- Action Bar Skeleton -->
-              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                <div class="sm:col-span-2 h-10 rounded-xl skeleton-shimmer"></div>
-                <div class="h-10 rounded-xl skeleton-shimmer"></div>
-              </div>
-
-              <!-- Waiting Queue Pill Row -->
-              <div class="pt-3 border-t border-stone-100 space-y-2">
-                <div class="flex justify-between items-center">
-                  <div class="h-3 w-24 rounded skeleton-shimmer"></div>
-                  <div class="h-3 w-16 rounded skeleton-shimmer"></div>
-                </div>
-                <div class="flex flex-wrap gap-2">
-                  <div class="h-7 w-20 rounded-lg skeleton-shimmer"></div>
-                  <div class="h-7 w-20 rounded-lg skeleton-shimmer"></div>
-                  <div class="h-7 w-20 rounded-lg skeleton-shimmer"></div>
-                  <div class="h-7 w-20 rounded-lg skeleton-shimmer"></div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Secondary Card Skeleton -->
-          <div class="card card-pad border-stone-200/80 bg-white shadow-sm space-y-3">
-            <div class="flex items-center gap-3 pb-2 border-b border-stone-100">
-              <div class="w-8 h-8 rounded-lg skeleton-shimmer shrink-0"></div>
-              <div class="h-4 w-40 rounded-md skeleton-shimmer"></div>
-            </div>
-            <div class="space-y-2">
-              <div class="h-9 w-full rounded-xl skeleton-shimmer"></div>
-              <div class="h-9 w-full rounded-xl skeleton-shimmer"></div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Right Column: Appointment Booking & Clinical Highlights (6 cols) -->
-        <div class="lg:col-span-6 space-y-6">
-          
-          <!-- Outer Shell Double-Bezel -->
-          <div class="rounded-3xl border border-stone-200/70 p-1.5 bg-stone-100/60 shadow-sm">
-            <div class="card card-pad border-stone-100 bg-white shadow-none space-y-4">
-              <!-- Card Header -->
-              <div class="flex items-center gap-3 pb-3 border-b border-stone-100">
-                <div class="w-9 h-9 rounded-xl skeleton-shimmer shrink-0 border border-stone-200/40"></div>
-                <div class="space-y-1.5 flex-1">
-                  <div class="h-4 w-44 rounded-md skeleton-shimmer"></div>
-                  <div class="h-3 w-56 rounded-md skeleton-shimmer"></div>
-                </div>
-              </div>
-
-              <!-- Date Picker Input Skeleton -->
-              <div class="space-y-1.5">
-                <div class="h-3 w-28 rounded skeleton-shimmer"></div>
-                <div class="h-10 w-full rounded-xl skeleton-shimmer"></div>
-              </div>
-
-              <!-- Doctor Selector Chips Skeleton -->
-              <div class="space-y-1.5">
-                <div class="h-3 w-32 rounded skeleton-shimmer"></div>
-                <div class="flex flex-wrap gap-2">
-                  <div class="h-8 w-28 rounded-full skeleton-shimmer"></div>
-                  <div class="h-8 w-32 rounded-full skeleton-shimmer"></div>
-                  <div class="h-8 w-24 rounded-full skeleton-shimmer"></div>
-                </div>
-              </div>
-
-              <!-- Time Slots Grid Skeleton -->
-              <div class="space-y-1.5">
-                <div class="h-3 w-32 rounded skeleton-shimmer"></div>
-                <div class="grid grid-cols-3 sm:grid-cols-4 gap-2">
-                  <div class="h-8 rounded-lg skeleton-shimmer"></div>
-                  <div class="h-8 rounded-lg skeleton-shimmer"></div>
-                  <div class="h-8 rounded-lg skeleton-shimmer"></div>
-                  <div class="h-8 rounded-lg skeleton-shimmer"></div>
-                  <div class="h-8 rounded-lg skeleton-shimmer"></div>
-                  <div class="h-8 rounded-lg skeleton-shimmer"></div>
-                </div>
-              </div>
-
-              <!-- Booking CTA Skeleton -->
-              <div class="h-11 w-full rounded-xl skeleton-shimmer mt-2"></div>
-            </div>
-          </div>
-
-          <!-- Quick Stats Row Skeleton -->
-          <div class="grid grid-cols-3 gap-3">
-            <div class="card p-3.5 border-stone-200/80 bg-white space-y-2 text-center shadow-sm">
-              <div class="h-3 w-14 mx-auto rounded skeleton-shimmer"></div>
-              <div class="h-6 w-10 mx-auto rounded-lg skeleton-shimmer"></div>
-            </div>
-            <div class="card p-3.5 border-stone-200/80 bg-white space-y-2 text-center shadow-sm">
-              <div class="h-3 w-14 mx-auto rounded skeleton-shimmer"></div>
-              <div class="h-6 w-10 mx-auto rounded-lg skeleton-shimmer"></div>
-            </div>
-            <div class="card p-3.5 border-stone-200/80 bg-white space-y-2 text-center shadow-sm">
-              <div class="h-3 w-14 mx-auto rounded skeleton-shimmer"></div>
-              <div class="h-6 w-10 mx-auto rounded-lg skeleton-shimmer"></div>
-            </div>
-          </div>
-
-        </div>
-
       </div>
     </div>
 
@@ -317,10 +183,10 @@
     <!-- PORTAL 0: LOGIN GATEWAY (SPLIT: LIVE CLINIC PANEL + FORM) -->
     <!-- ================================================================= -->
     <section id="portal-login" role="tabpanel" aria-label="Clinic Login Portal" class="tab-content hidden w-full py-4 sm:py-8 pb-16 sm:pb-8">
-      <div id="loginSplitGrid" class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-5 gap-6 lg:gap-8 items-start">
+      <div id="loginSplitGrid" class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-5 gap-6 lg:gap-8 items-center">
 
         <!-- Brand panel: identity + the real live queue (wired by app.js) -->
-        <div id="loginBrandPanel" class="lg:col-span-2 lg:sticky lg:top-6 rounded-3xl border border-stone-800/80 p-1.5 bg-stone-900 shadow-xl relative overflow-hidden">
+        <div id="loginBrandPanel" class="lg:col-span-2 rounded-3xl border border-stone-800/80 p-1.5 bg-stone-900 shadow-xl relative overflow-hidden">
           <div class="absolute -right-12 -bottom-12 w-64 h-64 bg-brand-600/10 rounded-full blur-3xl pointer-events-none" aria-hidden="true"></div>
           <div class="rounded-2xl bg-stone-950 p-6 sm:p-7 border border-stone-800/90 flex flex-col gap-5 relative z-10">
             <div>
@@ -364,7 +230,7 @@
                 </div>
                 <div>
                   <span class="text-[10px] font-bold text-stone-400 uppercase tracking-wider block">Patients Waiting</span>
-                  <p class="text-xs font-semibold text-stone-200 mt-0.5 truncate"><span id="showcaseCount">0</span> in queue</p>
+                  <p class="text-xs font-semibold text-stone-200 mt-0.5 truncate"><span id="showcaseCount">0</span> in queue <span id="showcaseEst" class="text-stone-400 font-normal">&middot; Est. wait 0 min</span></p>
                 </div>
               </div>
             </div>
@@ -713,9 +579,17 @@
                 <span class="text-[10px] font-semibold uppercase tracking-wider text-stone-600 block">DOB</span>
                 <span class="font-semibold text-stone-700 block text-xs sm:text-sm mt-0.5 truncate" id="patientCardDob">--</span>
               </div>
-              <!-- Preserved element anchors for existing DOM updates -->
-              <span id="patientCardHistory" class="hidden">--</span>
-              <span id="patientCardEmergency" class="hidden">--</span>
+            </div>
+            <!-- Second strip: emergency contact & medical conditions (filled by app.js) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mt-2 text-xs">
+              <div class="p-2 sm:px-3 sm:py-2 rounded-xl bg-stone-50/90 border border-stone-200/60 text-center sm:text-left min-w-0">
+                <span class="text-[10px] font-semibold uppercase tracking-wider text-stone-600 block">Emergency Contact</span>
+                <span class="font-semibold text-stone-700 block text-xs sm:text-sm mt-0.5 truncate" id="patientCardEmergency">--</span>
+              </div>
+              <div class="p-2 sm:px-3 sm:py-2 rounded-xl bg-stone-50/90 border border-stone-200/60 text-center sm:text-left min-w-0">
+                <span class="text-[10px] font-semibold uppercase tracking-wider text-stone-600 block">Medical Conditions</span>
+                <span class="font-semibold text-stone-700 block text-xs sm:text-sm mt-0.5 truncate" id="patientCardHistory">--</span>
+              </div>
             </div>
           </div>
         </div>
@@ -775,186 +649,192 @@
 
       </div>
 
-      <!-- Main 2-Column Care Workspace -->
+      <!-- Row 2: Take action -- book a visit, then rate the experience -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
 
-        <!-- Column 1: Book Consultation with Specialist (7 cols) -->
-        <div class="lg:col-span-7 space-y-6">
-          <div class="card card-pad border-stone-200/80 shadow-sm">
-            <div class="flex items-center gap-2.5 mb-1 pb-3 border-b border-stone-100">
-              <span class="w-9 h-9 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center shrink-0 border border-brand-200/60" aria-hidden="true">
-                <svg class="icon w-4 h-4"><use href="#i-calendar"/></svg>
-              </span>
-              <div>
-                <h3 class="card-title text-base font-bold text-stone-900">Book Doctor Consultation</h3>
-                <p class="card-subtitle text-xs text-stone-500">Reserve an appointment slot with a clinic physician.</p>
-              </div>
+        <!-- Book Consultation with Specialist (7 cols) -->
+        <div class="lg:col-span-7 card card-pad border-stone-200/80 shadow-sm">
+          <div class="flex items-center gap-2.5 mb-1 pb-3 border-b border-stone-100">
+            <span class="w-9 h-9 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center shrink-0 border border-brand-200/60" aria-hidden="true">
+              <svg class="icon w-4 h-4"><use href="#i-calendar"/></svg>
+            </span>
+            <div>
+              <h3 class="card-title text-base font-bold text-stone-900">Book Doctor Consultation</h3>
+              <p class="card-subtitle text-xs text-stone-500">Reserve an appointment slot with a clinic physician.</p>
+            </div>
+          </div>
+
+          <form id="appointmentForm" onsubmit="window.ClinicApp.submitAppointment(event)" class="space-y-4 mt-4">
+            <div>
+              <label for="appointmentDoctorSelect" class="label">Select Physician &amp; Department</label>
+              <select id="appointmentDoctorSelect" required class="select">
+                <option value="">Loading available doctors...</option>
+              </select>
             </div>
 
-            <form id="appointmentForm" onsubmit="window.ClinicApp.submitAppointment(event)" class="space-y-4 mt-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label for="appointmentDoctorSelect" class="label">Select Physician &amp; Department</label>
-                <select id="appointmentDoctorSelect" required class="select">
-                  <option value="">Loading available doctors...</option>
+                <label for="appointmentDate" class="label">Preferred Date</label>
+                <input type="date" id="appointmentDate" required class="input">
+              </div>
+              <div>
+                <label for="appointmentTimeSlot" class="label">Consultation Time Slot</label>
+                <select id="appointmentTimeSlot" required class="select">
+                  <option value="09:00 AM">09:00 AM (Morning)</option>
+                  <option value="10:00 AM">10:00 AM (Morning)</option>
+                  <option value="11:00 AM">11:00 AM (Morning)</option>
+                  <option value="02:00 PM">02:00 PM (Afternoon)</option>
+                  <option value="03:00 PM">03:00 PM (Afternoon)</option>
+                  <option value="04:00 PM">04:00 PM (Afternoon)</option>
                 </select>
               </div>
-
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label for="appointmentDate" class="label">Preferred Date</label>
-                  <input type="date" id="appointmentDate" required class="input">
-                </div>
-                <div>
-                  <label for="appointmentTimeSlot" class="label">Consultation Time Slot</label>
-                  <select id="appointmentTimeSlot" required class="select">
-                    <option value="09:00 AM">09:00 AM (Morning)</option>
-                    <option value="10:00 AM">10:00 AM (Morning)</option>
-                    <option value="11:00 AM">11:00 AM (Morning)</option>
-                    <option value="02:00 PM">02:00 PM (Afternoon)</option>
-                    <option value="03:00 PM">03:00 PM (Afternoon)</option>
-                    <option value="04:00 PM">04:00 PM (Afternoon)</option>
-                  </select>
-                </div>
-              </div>
-
-              <div>
-                <label for="appointmentReason" class="label">Reason for Consultation</label>
-                <textarea id="appointmentReason" rows="2" placeholder="e.g., Routine health checkup, chest tightness, prescription refill..." class="input resize-y"></textarea>
-              </div>
-
-              <button type="submit" class="btn btn-primary w-full shadow-sm">
-                <svg class="icon w-4 h-4" aria-hidden="true"><use href="#i-check"/></svg>
-                <span>Confirm Consultation Booking</span>
-              </button>
-            </form>
-          </div>
-
-          <!-- My Appointments List -->
-          <div id="myAppointmentsCard" class="card card-pad border-stone-200/80 shadow-sm">
-            <div class="flex items-center justify-between gap-2 pb-3 border-b border-stone-100">
-              <div>
-                <h3 class="card-title text-base font-bold text-stone-900">My Appointments</h3>
-                <p class="card-subtitle text-xs text-stone-600">Review or cancel your booked consultations.</p>
-              </div>
-              <button type="button" onclick="window.ClinicApp.loadMyAppointments()" class="btn btn-outline btn-sm shrink-0" aria-label="Refresh appointments">
-                <svg class="icon w-4 h-4" aria-hidden="true"><use href="#i-refresh"/></svg>
-                <span>Refresh</span>
-              </button>
             </div>
-            <div id="patientAppointmentsList" class="space-y-2.5 mt-3 max-h-60 overflow-y-auto text-xs" aria-live="polite">
-              <p class="text-stone-600 py-3 text-center">Sign in to view your appointments.</p>
+
+            <div>
+              <label for="appointmentReason" class="label">Reason for Consultation</label>
+              <textarea id="appointmentReason" rows="2" placeholder="e.g., Routine health checkup, chest tightness, prescription refill..." class="input resize-y"></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-primary w-full shadow-sm">
+              <svg class="icon w-4 h-4" aria-hidden="true"><use href="#i-check"/></svg>
+              <span>Confirm Consultation Booking</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- Care Experience Feedback & Ratings (5 cols) -->
+        <div class="lg:col-span-5 card card-pad border-stone-200/80 shadow-sm">
+          <div class="flex items-center gap-2.5 mb-1 pb-3 border-b border-stone-100">
+            <span class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0 border border-amber-200/60" aria-hidden="true">
+              <svg class="icon w-4 h-4"><use href="#i-star-solid"/></svg>
+            </span>
+            <div>
+              <h3 class="card-title text-base font-bold text-stone-900">Care Experience Review</h3>
+              <p class="card-subtitle text-xs text-stone-500">Rate your visit to help us continuously improve patient care.</p>
             </div>
           </div>
 
-          <!-- My E-Prescriptions List -->
-          <div id="myPrescriptionsCard" class="card card-pad border-stone-200/80 shadow-sm">
-            <div class="flex items-center justify-between gap-2 pb-3 border-b border-stone-100">
-              <div>
-                <h3 class="card-title text-base font-bold text-stone-900">My E-Prescriptions</h3>
-                <p class="card-subtitle text-xs text-stone-600">View medications and verification QR codes from your doctor.</p>
+          <form id="feedbackForm" onsubmit="window.ClinicApp.submitFeedback(event)" class="space-y-4 mt-4">
+            <div>
+              <label id="starRatingLabel" class="label">Overall Care Rating</label>
+              <div class="flex gap-1" id="starRatingGroup" role="group" aria-labelledby="starRatingLabel">
+                <button type="button" onclick="window.ClinicApp.setStarRating(1)" aria-label="Rate 1 star" aria-pressed="false" class="star-btn touch-target text-stone-300"><svg class="icon w-6 h-6"><use href="#i-star"/></svg></button>
+                <button type="button" onclick="window.ClinicApp.setStarRating(2)" aria-label="Rate 2 stars" aria-pressed="false" class="star-btn touch-target text-stone-300"><svg class="icon w-6 h-6"><use href="#i-star"/></svg></button>
+                <button type="button" onclick="window.ClinicApp.setStarRating(3)" aria-label="Rate 3 stars" aria-pressed="false" class="star-btn touch-target text-stone-300"><svg class="icon w-6 h-6"><use href="#i-star"/></svg></button>
+                <button type="button" onclick="window.ClinicApp.setStarRating(4)" aria-label="Rate 4 stars" aria-pressed="false" class="star-btn touch-target text-stone-300"><svg class="icon w-6 h-6"><use href="#i-star"/></svg></button>
+                <button type="button" onclick="window.ClinicApp.setStarRating(5)" aria-label="Rate 5 stars" aria-pressed="false" class="star-btn touch-target text-stone-300"><svg class="icon w-6 h-6"><use href="#i-star"/></svg></button>
               </div>
-              <button type="button" onclick="window.ClinicApp.loadMyPrescriptions()" class="btn btn-outline btn-sm shrink-0" aria-label="Refresh prescriptions">
-                <svg class="icon w-4 h-4" aria-hidden="true"><use href="#i-refresh"/></svg>
-                <span>Refresh</span>
-              </button>
+              <input type="hidden" id="feedbackRating" value="0">
             </div>
-            <div id="patientPrescriptionsList" class="space-y-2.5 mt-3 max-h-72 overflow-y-auto text-xs" aria-live="polite">
-              <p class="text-stone-600 py-3 text-center">Sign in to view your prescriptions.</p>
-            </div>
-          </div>
 
-          <!-- My Billing Receipts List -->
-          <div id="myInvoicesCard" class="card card-pad border-stone-200/80 shadow-sm">
-            <div class="flex items-center justify-between gap-2 pb-3 border-b border-stone-100">
-              <div>
-                <h3 class="card-title text-base font-bold text-stone-900">My Billing Receipts</h3>
-                <p class="card-subtitle text-xs text-stone-600">View itemized payments and receipt verification QR codes.</p>
+            <div>
+              <label id="feedbackTagsLabel" class="label">Feedback Tags</label>
+              <div class="flex flex-wrap gap-1.5" id="feedbackTagsGroup" role="group" aria-labelledby="feedbackTagsLabel">
+                <button type="button" onclick="window.ClinicApp.toggleTag(this)" aria-pressed="false" class="chip !py-1 text-xs">Friendly Staff</button>
+                <button type="button" onclick="window.ClinicApp.toggleTag(this)" aria-pressed="false" class="chip !py-1 text-xs">Short Wait</button>
+                <button type="button" onclick="window.ClinicApp.toggleTag(this)" aria-pressed="false" class="chip !py-1 text-xs">Clean Facility</button>
+                <button type="button" onclick="window.ClinicApp.toggleTag(this)" aria-pressed="false" class="chip !py-1 text-xs">Attentive Care</button>
+                <button type="button" onclick="window.ClinicApp.toggleTag(this)" aria-pressed="false" class="chip !py-1 text-xs">Long Wait</button>
+                <button type="button" onclick="window.ClinicApp.toggleTag(this)" aria-pressed="false" class="chip !py-1 text-xs">Easy Booking</button>
+                <button type="button" onclick="window.ClinicApp.toggleTag(this)" aria-pressed="false" class="chip !py-1 text-xs">Clear Explanation</button>
+                <button type="button" onclick="window.ClinicApp.toggleTag(this)" aria-pressed="false" class="chip !py-1 text-xs">Comfortable Clinic</button>
+                <button type="button" onclick="window.ClinicApp.toggleTag(this)" aria-pressed="false" class="chip !py-1 text-xs">Fair Pricing</button>
+                <button type="button" onclick="window.ClinicApp.toggleTag(this)" aria-pressed="false" class="chip !py-1 text-xs">Would Return</button>
               </div>
-              <button type="button" onclick="window.ClinicApp.loadMyInvoices()" class="btn btn-outline btn-sm shrink-0" aria-label="Refresh receipts">
-                <svg class="icon w-4 h-4" aria-hidden="true"><use href="#i-refresh"/></svg>
-                <span>Refresh</span>
-              </button>
             </div>
-            <div id="patientInvoicesList" class="space-y-2.5 mt-3 max-h-60 overflow-y-auto text-xs" aria-live="polite">
-              <p class="text-stone-600 py-3 text-center">Sign in to view your receipts.</p>
-            </div>
-          </div>
 
-          <!-- Quick FAQ / Assistant Prompt Card -->
-          <div class="p-4 rounded-2xl bg-brand-50/60 border border-brand-200/70 flex items-center justify-between gap-4">
-            <div class="flex items-center gap-3 min-w-0">
-              <div class="w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center shrink-0 shadow-sm" aria-hidden="true">
-                <svg class="icon w-5 h-5"><use href="#i-bot"/></svg>
-              </div>
-              <div class="min-w-0">
-                <h4 class="text-xs font-bold text-brand-900 truncate">Have clinical or scheduling questions?</h4>
-                <p class="text-[11px] text-brand-800 truncate">Our AI Health Assistant can answer questions in English and Filipino.</p>
-              </div>
+            <div>
+              <label for="feedbackDoctorSelect" class="label">Consulting Physician <span class="font-normal text-stone-500">(optional)</span></label>
+              <select id="feedbackDoctorSelect" class="select text-xs">
+                <option value="">General Clinic Experience</option>
+              </select>
             </div>
-            <button type="button" onclick="window.ClinicApp.toggleChat()" class="btn btn-sm btn-outline border-brand-300 text-brand-900 bg-white hover:bg-brand-50 shrink-0">
-              <span>Ask Bot</span>
+
+            <div>
+              <label for="feedbackComment" class="label">Patient Notes &amp; Observations</label>
+              <textarea id="feedbackComment" rows="3" required placeholder="Describe your consultation, physician communication, or facility experience..." class="input resize-y"></textarea>
+            </div>
+
+            <button type="submit" class="btn btn-dark w-full shadow-sm">
+              <span>Submit Patient Feedback</span>
+            </button>
+          </form>
+
+          <div id="feedbackSentimentResult" class="hidden mt-4 p-3.5 rounded-xl bg-stone-50 border border-stone-200 text-xs"></div>
+        </div>
+
+      </div>
+
+      <!-- Row 3: My records -- appointments, prescriptions, receipts side by side -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+
+        <!-- My Appointments List -->
+        <div id="myAppointmentsCard" class="card card-pad border-stone-200/80 shadow-sm">
+          <div class="flex items-center justify-between gap-2 pb-3 border-b border-stone-100">
+            <div>
+              <h3 class="card-title text-base font-bold text-stone-900">My Appointments</h3>
+              <p class="card-subtitle text-xs text-stone-600">Review or cancel your booked consultations.</p>
+            </div>
+            <button type="button" onclick="window.ClinicApp.loadMyAppointments()" class="btn btn-outline btn-sm shrink-0" aria-label="Refresh appointments">
+              <svg class="icon w-4 h-4" aria-hidden="true"><use href="#i-refresh"/></svg>
+              <span>Refresh</span>
             </button>
           </div>
-        </div>
-
-        <!-- Column 2: Care Experience Feedback & Ratings (5 cols) -->
-        <div class="lg:col-span-5 space-y-6">
-          <div class="card card-pad border-stone-200/80 shadow-sm">
-            <div class="flex items-center gap-2.5 mb-1 pb-3 border-b border-stone-100">
-              <span class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0 border border-amber-200/60" aria-hidden="true">
-                <svg class="icon icon-fill w-4 h-4"><use href="#i-star"/></svg>
-              </span>
-              <div>
-                <h3 class="card-title text-base font-bold text-stone-900">Care Experience Review</h3>
-                <p class="card-subtitle text-xs text-stone-500">Rate your visit to help us continuously improve patient care.</p>
-              </div>
-            </div>
-
-            <form id="feedbackForm" onsubmit="window.ClinicApp.submitFeedback(event)" class="space-y-4 mt-4">
-              <div>
-                <label id="starRatingLabel" class="label">Overall Care Rating</label>
-                <div class="flex gap-1" id="starRatingGroup" role="group" aria-labelledby="starRatingLabel">
-                  <button type="button" onclick="window.ClinicApp.setStarRating(1)" aria-label="Rate 1 star" aria-pressed="true" class="star-btn touch-target text-amber-400"><svg class="icon icon-fill w-6 h-6"><use href="#i-star"/></svg></button>
-                  <button type="button" onclick="window.ClinicApp.setStarRating(2)" aria-label="Rate 2 stars" aria-pressed="true" class="star-btn touch-target text-amber-400"><svg class="icon icon-fill w-6 h-6"><use href="#i-star"/></svg></button>
-                  <button type="button" onclick="window.ClinicApp.setStarRating(3)" aria-label="Rate 3 stars" aria-pressed="true" class="star-btn touch-target text-amber-400"><svg class="icon icon-fill w-6 h-6"><use href="#i-star"/></svg></button>
-                  <button type="button" onclick="window.ClinicApp.setStarRating(4)" aria-label="Rate 4 stars" aria-pressed="true" class="star-btn touch-target text-amber-400"><svg class="icon icon-fill w-6 h-6"><use href="#i-star"/></svg></button>
-                  <button type="button" onclick="window.ClinicApp.setStarRating(5)" aria-label="Rate 5 stars" aria-pressed="true" class="star-btn touch-target text-amber-400"><svg class="icon icon-fill w-6 h-6"><use href="#i-star"/></svg></button>
-                </div>
-                <input type="hidden" id="feedbackRating" value="5">
-              </div>
-
-              <div>
-                <label id="feedbackTagsLabel" class="label">Feedback Tags</label>
-                <div class="flex flex-wrap gap-1.5" id="feedbackTagsGroup" role="group" aria-labelledby="feedbackTagsLabel">
-                  <button type="button" onclick="window.ClinicApp.toggleTag(this)" aria-pressed="false" class="chip !py-1 text-xs">Friendly Staff</button>
-                  <button type="button" onclick="window.ClinicApp.toggleTag(this)" aria-pressed="false" class="chip !py-1 text-xs">Short Wait</button>
-                  <button type="button" onclick="window.ClinicApp.toggleTag(this)" aria-pressed="false" class="chip !py-1 text-xs">Clean Facility</button>
-                  <button type="button" onclick="window.ClinicApp.toggleTag(this)" aria-pressed="false" class="chip !py-1 text-xs">Attentive Care</button>
-                  <button type="button" onclick="window.ClinicApp.toggleTag(this)" aria-pressed="false" class="chip !py-1 text-xs">Long Wait</button>
-                </div>
-              </div>
-
-              <div>
-                <label for="feedbackDoctorSelect" class="label">Consulting Physician <span class="font-normal text-stone-500">(optional)</span></label>
-                <select id="feedbackDoctorSelect" class="select text-xs">
-                  <option value="">General Clinic Experience</option>
-                </select>
-              </div>
-
-              <div>
-                <label for="feedbackComment" class="label">Patient Notes &amp; Observations</label>
-                <textarea id="feedbackComment" rows="3" required placeholder="Describe your consultation, physician communication, or facility experience..." class="input resize-y"></textarea>
-              </div>
-
-              <button type="submit" class="btn btn-dark w-full shadow-sm">
-                <span>Submit Patient Feedback</span>
-              </button>
-            </form>
-
-            <div id="feedbackSentimentResult" class="hidden mt-4 p-3.5 rounded-xl bg-stone-50 border border-stone-200 text-xs"></div>
+          <div id="patientAppointmentsList" class="space-y-2.5 mt-3 max-h-60 overflow-y-auto text-xs" aria-live="polite">
+            <p class="text-stone-600 py-3 text-center">Sign in to view your appointments.</p>
           </div>
         </div>
 
+        <!-- My E-Prescriptions List -->
+        <div id="myPrescriptionsCard" class="card card-pad border-stone-200/80 shadow-sm">
+          <div class="flex items-center justify-between gap-2 pb-3 border-b border-stone-100">
+            <div>
+              <h3 class="card-title text-base font-bold text-stone-900">My E-Prescriptions</h3>
+              <p class="card-subtitle text-xs text-stone-600">View medications and verification QR codes from your doctor.</p>
+            </div>
+            <button type="button" onclick="window.ClinicApp.loadMyPrescriptions()" class="btn btn-outline btn-sm shrink-0" aria-label="Refresh prescriptions">
+              <svg class="icon w-4 h-4" aria-hidden="true"><use href="#i-refresh"/></svg>
+              <span>Refresh</span>
+            </button>
+          </div>
+          <div id="patientPrescriptionsList" class="space-y-2.5 mt-3 max-h-72 overflow-y-auto text-xs" aria-live="polite">
+            <p class="text-stone-600 py-3 text-center">Sign in to view your prescriptions.</p>
+          </div>
+        </div>
+
+        <!-- My Billing Receipts List -->
+        <div id="myInvoicesCard" class="card card-pad border-stone-200/80 shadow-sm">
+          <div class="flex items-center justify-between gap-2 pb-3 border-b border-stone-100">
+            <div>
+              <h3 class="card-title text-base font-bold text-stone-900">My Billing Receipts</h3>
+              <p class="card-subtitle text-xs text-stone-600">View itemized payments and receipt verification QR codes.</p>
+            </div>
+            <button type="button" onclick="window.ClinicApp.loadMyInvoices()" class="btn btn-outline btn-sm shrink-0" aria-label="Refresh receipts">
+              <svg class="icon w-4 h-4" aria-hidden="true"><use href="#i-refresh"/></svg>
+              <span>Refresh</span>
+            </button>
+          </div>
+          <div id="patientInvoicesList" class="space-y-2.5 mt-3 max-h-60 overflow-y-auto text-xs" aria-live="polite">
+            <p class="text-stone-600 py-3 text-center">Sign in to view your receipts.</p>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Quick FAQ / Assistant Prompt Banner -->
+      <div class="p-4 rounded-2xl bg-brand-50/60 border border-brand-200/70 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3 min-w-0">
+          <div class="w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center shrink-0 shadow-sm" aria-hidden="true">
+            <svg class="icon w-5 h-5"><use href="#i-bot"/></svg>
+          </div>
+          <div class="min-w-0">
+            <h4 class="text-xs font-bold text-brand-900 truncate">Have clinical or scheduling questions?</h4>
+            <p class="text-[11px] text-brand-800 truncate">Our AI Health Assistant can answer questions in English and Filipino.</p>
+          </div>
+        </div>
+        <button type="button" onclick="window.ClinicApp.toggleChat()" class="btn btn-sm btn-outline border-brand-300 text-brand-900 bg-white hover:bg-brand-50 shrink-0">
+          <span>Ask Bot</span>
+        </button>
       </div>
     </section>
     <!-- ================================================================= -->
@@ -1009,7 +889,7 @@
                 <span>Call Next</span>
               </button>
             </div>
-            <div id="doctorQueueList" class="space-y-2 max-h-48 overflow-y-auto text-xs" aria-live="polite">
+            <div id="doctorQueueList" class="space-y-2 max-h-72 overflow-y-auto text-xs" aria-live="polite">
               <p class="text-stone-600 py-2 text-center">No active queue tickets.</p>
             </div>
           </div>
@@ -1104,7 +984,7 @@
                 <svg class="icon w-3.5 h-3.5 text-stone-400"><use href="#i-pill"/></svg>
                 <span>Recorded Prescription History</span>
               </h4>
-              <div id="emrPrescriptionsList" class="space-y-2 max-h-36 overflow-y-auto pr-1 text-xs">
+              <div id="emrPrescriptionsList" class="space-y-2 max-h-72 overflow-y-auto pr-1 text-xs">
                 <p class="text-stone-600 py-2 text-center">No prescriptions recorded yet.</p>
               </div>
             </div>
@@ -1130,7 +1010,9 @@
               <span id="rxAllergyText"></span>
             </div>
 
-            <form id="prescriptionForm" onsubmit="window.ClinicApp.generatePrescription(event)" class="space-y-4 mt-4 text-xs">
+            <!-- Prescribing desk stays inert until a patient chart is loaded -->
+            <div id="rxDeskHint" class="mt-4 p-3 rounded-xl bg-stone-50 border border-stone-200/80 text-xs text-stone-500 text-center">Select a patient chart first — the prescribing desk activates once a patient is loaded.</div>
+            <form id="prescriptionForm" onsubmit="window.ClinicApp.generatePrescription(event)" class="space-y-4 mt-4 text-xs opacity-50 pointer-events-none">
               <!-- Hidden bound patient ID input -->
               <input type="hidden" id="rxPatientId" value="">
 
@@ -1289,7 +1171,7 @@
                 <span class="text-[11px] font-medium text-stone-600">Updates live</span>
               </div>
               <div id="staffWaitingList" class="flex flex-wrap gap-1.5 min-h-[48px] max-h-40 overflow-y-auto p-2.5 bg-stone-50 rounded-xl border border-stone-200/80"></div>
-              <div id="staffActiveTicketsList" class="space-y-1.5 mt-3 max-h-48 overflow-y-auto text-xs" aria-live="polite"></div>
+              <div id="staffActiveTicketsList" class="space-y-1.5 mt-3 max-h-72 overflow-y-auto text-xs" aria-live="polite"></div>
             </div>
           </div>
 
@@ -1333,95 +1215,6 @@
             <div id="staffChatInboxList" class="space-y-2 mt-3 max-h-60 overflow-y-auto text-xs" aria-live="polite">
               <p class="text-stone-600 py-3 text-center">No active chat conversations yet.</p>
             </div>
-          </div>
-
-          <!-- Walk-in Registration Card -->
-          <div class="card card-pad border-stone-200/80 shadow-sm bg-white">
-            <div class="flex items-center justify-between gap-2.5 mb-1 pb-3 border-b border-stone-100 flex-wrap">
-              <div class="flex items-center gap-2.5">
-                <span class="w-9 h-9 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center shrink-0 border border-brand-200/60" aria-hidden="true">
-                  <svg class="icon w-4 h-4"><use href="#i-user-plus"/></svg>
-                </span>
-                <div>
-                  <h3 class="card-title text-base font-bold text-stone-900">Walk-in Patient Check-in</h3>
-                  <p class="card-subtitle text-xs text-stone-600">Issue tickets or register walk-in patients on site.</p>
-                </div>
-              </div>
-              <div class="flex gap-1.5" role="group" aria-label="Walk-in mode">
-                <button type="button" id="walkinModeExistingBtn" onclick="window.ClinicApp.switchWalkinMode('existing')" aria-pressed="true" class="btn btn-primary btn-sm">Existing</button>
-                <button type="button" id="walkinModeNewBtn" onclick="window.ClinicApp.switchWalkinMode('new')" aria-pressed="false" class="btn btn-outline btn-sm">New Walk-in</button>
-              </div>
-            </div>
-
-            <form id="walkinForm" onsubmit="window.ClinicApp.registerWalkin(event)" class="space-y-3.5 mt-4">
-              <div id="walkinExistingFields" class="space-y-3.5">
-                <div>
-                  <label for="walkinPatientSelect" class="label">Select Registered Patient</label>
-                  <select id="walkinPatientSelect" onchange="window.ClinicApp.onSelectPatientDropdown(this.value, 'staff')" class="select !py-2 text-xs">
-                    <option value="">Select patient...</option>
-                  </select>
-                </div>
-                <div>
-                  <label for="staffPatientSearch" class="label">Or Search by Name</label>
-                  <input type="search" id="staffPatientSearch" placeholder="Type patient name (e.g. Sarah)..." oninput="window.ClinicApp.lookupPatients(this.value, 'staffPatientMatches', 'staff')" class="input !py-2 text-xs">
-                  <div id="staffPatientMatches" class="hidden flex flex-wrap gap-1.5 mt-2"></div>
-                </div>
-                <div>
-                  <label for="walkinPatientId" class="label">Patient ID *</label>
-                  <input type="number" id="walkinPatientId" placeholder="e.g. 1" required class="input !py-2 text-xs">
-                  <span class="hint">Auto-filled when you pick a patient above (also fills Billing Patient ID)</span>
-                </div>
-              </div>
-
-              <div id="walkinNewFields" class="hidden space-y-3">
-                <div>
-                  <label for="walkinNewName" class="label">Full Name *</label>
-                  <input type="text" id="walkinNewName" placeholder="e.g. Juan Dela Cruz" class="input !py-2 text-xs">
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label for="walkinNewPhone" class="label">Mobile Number</label>
-                    <input type="tel" id="walkinNewPhone" placeholder="0917 123 4567" oninput="this.value = window.ClinicApp.formatPHPhone(this.value)" class="input !py-2 text-xs">
-                  </div>
-                  <div>
-                    <label for="walkinNewGender" class="label">Gender</label>
-                    <select id="walkinNewGender" class="select !py-2 text-xs">
-                      <option value="">Select...</option>
-                      <option value="Male">Male</option>
-                      <option value="Female">Female</option>
-                      <option value="Other">Other</option>
-                    </select>
-                  </div>
-                </div>
-                <div>
-                  <label for="walkinNewAllergies" class="label">Known Allergies</label>
-                  <input type="text" id="walkinNewAllergies" placeholder="e.g. Penicillin or None" class="input !py-2 text-xs">
-                </div>
-              </div>
-
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label for="walkinDoctorSelect" class="label">Attending Doctor</label>
-                  <select id="walkinDoctorSelect" required class="select !py-2 text-xs">
-                    <option value="">Loading doctors...</option>
-                  </select>
-                </div>
-                <div>
-                  <label for="walkinPriority" class="label">Triage Priority</label>
-                  <select id="walkinPriority" class="select !py-2 text-xs">
-                    <option value="normal">Normal Routine</option>
-                    <option value="urgent">Urgent / Priority Triage</option>
-                  </select>
-                </div>
-              </div>
-
-              <button type="submit" class="btn btn-primary w-full shadow-sm">
-                <svg class="icon w-4 h-4" aria-hidden="true"><use href="#i-ticket"/></svg>
-                <span>Issue Walk-in Queue Ticket</span>
-              </button>
-            </form>
-
-            <div id="walkinTicketResult" class="hidden mt-4 p-4 rounded-xl bg-brand-50 border border-brand-200 text-center"></div>
           </div>
 
         </div>
@@ -1523,6 +1316,95 @@
                 <p class="text-stone-600 py-3 text-center">No invoices recorded yet.</p>
               </div>
             </div>
+          </div>
+
+          <!-- Walk-in Registration Card -->
+          <div class="card card-pad border-stone-200/80 shadow-sm bg-white">
+            <div class="flex items-center justify-between gap-2.5 mb-1 pb-3 border-b border-stone-100 flex-wrap">
+              <div class="flex items-center gap-2.5">
+                <span class="w-9 h-9 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center shrink-0 border border-brand-200/60" aria-hidden="true">
+                  <svg class="icon w-4 h-4"><use href="#i-user-plus"/></svg>
+                </span>
+                <div>
+                  <h3 class="card-title text-base font-bold text-stone-900">Walk-in Patient Check-in</h3>
+                  <p class="card-subtitle text-xs text-stone-600">Issue tickets or register walk-in patients on site.</p>
+                </div>
+              </div>
+              <div class="flex gap-1.5" role="group" aria-label="Walk-in mode">
+                <button type="button" id="walkinModeExistingBtn" onclick="window.ClinicApp.switchWalkinMode('existing')" aria-pressed="true" class="btn btn-primary btn-sm">Existing</button>
+                <button type="button" id="walkinModeNewBtn" onclick="window.ClinicApp.switchWalkinMode('new')" aria-pressed="false" class="btn btn-outline btn-sm">New Walk-in</button>
+              </div>
+            </div>
+
+            <form id="walkinForm" onsubmit="window.ClinicApp.registerWalkin(event)" class="space-y-3.5 mt-4">
+              <div id="walkinExistingFields" class="space-y-3.5">
+                <div>
+                  <label for="walkinPatientSelect" class="label">Select Registered Patient</label>
+                  <select id="walkinPatientSelect" onchange="window.ClinicApp.onSelectPatientDropdown(this.value, 'staff')" class="select !py-2 text-xs">
+                    <option value="">Select patient...</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="staffPatientSearch" class="label">Or Search by Name</label>
+                  <input type="search" id="staffPatientSearch" placeholder="Type patient name (e.g. Sarah)..." oninput="window.ClinicApp.lookupPatients(this.value, 'staffPatientMatches', 'staff')" class="input !py-2 text-xs">
+                  <div id="staffPatientMatches" class="hidden flex flex-wrap gap-1.5 mt-2"></div>
+                </div>
+                <div>
+                  <label for="walkinPatientId" class="label">Patient ID *</label>
+                  <input type="number" id="walkinPatientId" placeholder="e.g. 1" required class="input !py-2 text-xs">
+                  <span class="hint">Auto-filled when you pick a patient above (also fills Billing Patient ID)</span>
+                </div>
+              </div>
+
+              <div id="walkinNewFields" class="hidden space-y-3">
+                <div>
+                  <label for="walkinNewName" class="label">Full Name *</label>
+                  <input type="text" id="walkinNewName" placeholder="e.g. Juan Dela Cruz" class="input !py-2 text-xs">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label for="walkinNewPhone" class="label">Mobile Number</label>
+                    <input type="tel" id="walkinNewPhone" placeholder="0917 123 4567" oninput="this.value = window.ClinicApp.formatPHPhone(this.value)" class="input !py-2 text-xs">
+                  </div>
+                  <div>
+                    <label for="walkinNewGender" class="label">Gender</label>
+                    <select id="walkinNewGender" class="select !py-2 text-xs">
+                      <option value="">Select...</option>
+                      <option value="Male">Male</option>
+                      <option value="Female">Female</option>
+                      <option value="Other">Other</option>
+                    </select>
+                  </div>
+                </div>
+                <div>
+                  <label for="walkinNewAllergies" class="label">Known Allergies</label>
+                  <input type="text" id="walkinNewAllergies" placeholder="e.g. Penicillin or None" class="input !py-2 text-xs">
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="walkinDoctorSelect" class="label">Attending Doctor</label>
+                  <select id="walkinDoctorSelect" required class="select !py-2 text-xs">
+                    <option value="">Loading doctors...</option>
+                  </select>
+                </div>
+                <div>
+                  <label for="walkinPriority" class="label">Triage Priority</label>
+                  <select id="walkinPriority" class="select !py-2 text-xs">
+                    <option value="normal">Normal Routine</option>
+                    <option value="urgent">Urgent / Priority Triage</option>
+                  </select>
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-primary w-full shadow-sm">
+                <svg class="icon w-4 h-4" aria-hidden="true"><use href="#i-ticket"/></svg>
+                <span>Issue Walk-in Queue Ticket</span>
+              </button>
+            </form>
+
+            <div id="walkinTicketResult" class="hidden mt-4 p-4 rounded-xl bg-brand-50 border border-brand-200 text-center"></div>
           </div>
         </div>
 
@@ -1866,9 +1748,9 @@
 
 
   <!-- First-Run Administrator Setup Modal (shown only when initialized === false) -->
-  <div id="setupAdminModal" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="setupAdminTitle">
+  <div id="setupAdminModal" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="setupAdminTitle" onclick="if(event.target===this)window.ClinicApp.hideSetupAdminModal()">
     <div class="w-full max-w-lg bg-white rounded-3xl shadow-2xl border border-stone-200/80 flex flex-col overflow-hidden">
-      <div class="px-6 py-4 border-b border-stone-100 bg-[#FAF8F5]/60">
+      <div class="px-6 py-4 border-b border-stone-100 bg-[#FAF8F5]/60 flex items-center justify-between gap-3">
         <div class="flex items-center gap-3">
           <div class="w-10 h-10 rounded-xl bg-brand-600 text-white flex items-center justify-center shrink-0 shadow-sm" aria-hidden="true">
             <svg class="icon w-5 h-5"><use href="#i-cross"/></svg>
@@ -1878,6 +1760,9 @@
             <p class="text-xs text-stone-500">Create the primary clinic administrator account to initialize the system.</p>
           </div>
         </div>
+        <button type="button" onclick="window.ClinicApp.hideSetupAdminModal()" class="touch-target rounded-full bg-stone-100 hover:bg-stone-200 text-stone-600 hover:text-stone-900 transition-colors flex items-center justify-center shrink-0" aria-label="Close setup dialog">
+          <svg class="icon w-4 h-4"><use href="#i-x"/></svg>
+        </button>
       </div>
 
       <form id="setupAdminForm" onsubmit="window.ClinicApp.handleSetupAdmin(event)" class="p-5 sm:p-6 space-y-4">
@@ -2099,6 +1984,31 @@
     </div>
   </div>
 
+  <!-- Cancel Appointment Modal (a reason is required) -->
+  <div id="cancelAppointmentModal" class="hidden fixed inset-0 bg-stone-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-6 overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="cancelApptTitle" onclick="if(event.target===this)window.ClinicApp.hideCancelAppointmentModal()">
+    <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-stone-200/80 flex flex-col overflow-hidden">
+      <div class="px-6 py-4 border-b border-stone-100 flex items-center justify-between bg-[#FAF8F5]/60">
+        <div>
+          <h3 id="cancelApptTitle" class="text-base font-bold text-stone-900 tracking-tight">Cancel Appointment</h3>
+          <p class="text-xs text-stone-600 font-medium">The slot frees up immediately for other patients</p>
+        </div>
+        <button type="button" onclick="window.ClinicApp.hideCancelAppointmentModal()" class="touch-target rounded-full bg-stone-100 hover:bg-stone-200 text-stone-600 hover:text-stone-900 transition-colors flex items-center justify-center" aria-label="Close cancel dialog">
+          <svg class="icon w-4 h-4"><use href="#i-x"/></svg>
+        </button>
+      </div>
+      <form onsubmit="window.ClinicApp.confirmCancelAppointment(event)" class="p-5 sm:p-6 space-y-3.5">
+        <div>
+          <label for="cancelReasonInput" class="label">Reason for Cancellation <span class="font-normal text-stone-500">(required)</span></label>
+          <textarea id="cancelReasonInput" rows="3" required maxlength="300" placeholder="e.g., Schedule conflict, feeling better, travel plans changed..." class="input resize-y"></textarea>
+        </div>
+        <div class="pt-1 flex items-center justify-between gap-2">
+          <button type="button" onclick="window.ClinicApp.hideCancelAppointmentModal()" class="btn btn-ghost btn-sm text-xs">Keep Appointment</button>
+          <button type="submit" class="btn btn-sm bg-rose-600 text-white hover:bg-rose-700 shadow-sm">Cancel Appointment</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <footer class="bg-white border-t border-stone-200 py-4 text-center text-xs text-stone-500 mt-auto mb-16 sm:mb-0">
     One Stop Dental Clinic
   </footer>
@@ -2127,6 +2037,6 @@
     </div>
   </nav>
 
-  <script src="/static/app.js?v=2.18.0"></script>
+  <script src="/static/app.js?v=2.18.14"></script>
 </body>
 </html>

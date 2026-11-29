@@ -1,11 +1,11 @@
 // One Stop Dental Clinic PWA Service Worker
-const CACHE_NAME = 'onestopdental-pwa-v2.18.0';
+const CACHE_NAME = 'onestopdental-pwa-v2.18.14';
 const STATIC_ASSETS = [
   '/',
   '/static/index.html',
   '/static/display.html',
   '/static/css/app.css',
-  '/static/app.js?v=2.18.0',
+  '/static/app.js?v=2.18.14',
   '/static/manifest.json',
   '/static/icons/icon-192.png',
   '/static/icons/icon-512.png',

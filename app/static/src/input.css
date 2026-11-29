@@ -39,7 +39,7 @@
 @layer components {
   /* Layout ---------------------------------------------------------------- */
   .container-page {
-    @apply max-w-7xl mx-auto px-4 sm:px-6 lg:px-8;
+    @apply w-full mx-auto px-4 sm:px-6 lg:px-8;
   }
 
   /* Cards ----------------------------------------------------------------- */
@@ -66,6 +66,9 @@
       transition-all duration-150 ease-out
       focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2
       active:scale-[0.98];
+  }
+  .btn:disabled {
+    @apply opacity-60 cursor-not-allowed active:scale-100;
   }
   .btn-primary {
     @apply bg-brand-600 text-white hover:bg-brand-700 shadow-sm shadow-brand-900/10;
@@ -157,9 +160,6 @@
     vertical-align: -0.2em;
     fill: none;
     stroke: currentColor;
-  }
-  .icon-fill {
-    fill: currentColor;
   }
 
   /* Data & Metrics --------------------------------------------------------- */
@@ -261,6 +261,7 @@
 .segmented-track {
   display: flex !important;
   align-items: center !important;
+  flex-wrap: wrap !important;
   gap: 4px !important;
   padding: 3px !important;
   background-color: #f5f4f0 !important;
@@ -269,7 +270,7 @@
   box-sizing: border-box !important;
 }
 .segmented-pill {
-  flex: 1 !important;
+  flex: 1 1 40% !important;
   min-height: 34px !important;
   display: inline-flex !important;
   align-items: center !important;

@@ -22,6 +22,11 @@ def ensure_runtime_schema(target_engine=engine):
             conn.execute(text(
                 "ALTER TABLE users ADD COLUMN is_approved BOOLEAN NOT NULL DEFAULT TRUE"
             ))
+        appt_cols = {c["name"] for c in inspect(conn).get_columns("appointments")}
+        if "cancellation_reason" not in appt_cols:
+            conn.execute(text(
+                "ALTER TABLE appointments ADD COLUMN cancellation_reason TEXT"
+            ))
         conn.execute(text(
             "CREATE UNIQUE INDEX IF NOT EXISTS ux_queue_patient_active "
             "ON queue_tickets (patient_id) WHERE status = 'WAITING'"

@@ -62,6 +62,7 @@ def get_patient_emr(
             "medications": meds,
             "created_at": p.created_at.strftime("%Y-%m-%d %H:%M"),
             "qr_code_hash": p.qr_code_hash,
+            "qr_code_image": make_qr_data_uri(f"RX:{p.qr_code_hash}"),
         })
 
     return {

@@ -115,10 +115,79 @@ def test_get_live_status_empty(client):
         "currently_serving": "None",
         "currently_serving_id": None,
         "currently_serving_room": "N/A",
+        "currently_serving_status": None,
+        "in_consultation_tickets": [],
+        "recently_completed_tickets": [],
         "waiting_count": 0,
         "waiting_tickets": [],
         "estimated_wait_minutes": 0,
     }
+
+
+def test_live_status_tracks_called_and_in_consultation(client, db_session):
+    u_staff = User(email="staff.tv@demo.com", hashed_password="pw", full_name="TV Desk", role=UserRole.STAFF)
+    u_doc = User(email="doc.tv@demo.com", hashed_password="pw", full_name="Dr. TV", role=UserRole.DOCTOR)
+    u_pat = User(email="pat.tv@demo.com", hashed_password="pw", full_name="Pat TV", role=UserRole.PATIENT)
+    db_session.add_all([u_staff, u_doc, u_pat])
+    db_session.commit()
+
+    doc = Doctor(user_id=u_doc.id, specialization="General", license_number="TV-1", room_number="Room 210")
+    pat = Patient(user_id=u_pat.id)
+    db_session.add_all([doc, pat])
+    db_session.commit()
+
+    staff_headers = {"Authorization": f"Bearer {create_access_token({'sub': u_staff.email, 'role': u_staff.role.value})}"}
+
+    issued = client.post(
+        "/api/queue/issue",
+        json={"doctor_id": doc.id, "patient_id": pat.id, "priority": "normal"},
+        headers=staff_headers,
+    )
+    assert issued.status_code == 200
+    ticket_id = issued.json()["id"]
+
+    # Waiting: nothing serving yet
+    live = client.get("/api/queue/live-status").json()
+    assert live["currently_serving"] == "None"
+    assert live["currently_serving_status"] is None
+    assert live["in_consultation_tickets"] == []
+
+    # Called: TV shows the ticket with its room
+    assert client.post(f"/api/queue/call-next?doctor_id={doc.id}", headers=staff_headers).status_code == 200
+    live = client.get("/api/queue/live-status").json()
+    assert live["currently_serving"] == "Q-101"
+    assert live["currently_serving_status"] == "called"
+    assert live["currently_serving_room"] == "Room 210"
+    assert live["in_consultation_tickets"] == []
+
+    # In consultation: ticket stays on the TV with its room, flagged as in-consultation
+    advanced = client.post(
+        "/api/queue/advance",
+        json={"ticket_id": ticket_id, "to": "in_consultation"},
+        headers=staff_headers,
+    )
+    assert advanced.status_code == 200
+    live = client.get("/api/queue/live-status").json()
+    assert live["currently_serving"] == "Q-101"
+    assert live["currently_serving_status"] == "in_consultation"
+    assert live["in_consultation_tickets"] == [{"ticket_number": "Q-101", "room_number": "Room 210"}]
+
+    # Completed: display returns to standby and the ticket moves to Recently Completed
+    done = client.post(
+        "/api/queue/advance",
+        json={"ticket_id": ticket_id, "to": "completed"},
+        headers=staff_headers,
+    )
+    assert done.status_code == 200
+    live = client.get("/api/queue/live-status").json()
+    assert live["currently_serving"] == "None"
+    assert live["currently_serving_status"] is None
+    assert live["in_consultation_tickets"] == []
+    assert len(live["recently_completed_tickets"]) == 1
+    done_row = live["recently_completed_tickets"][0]
+    assert done_row["ticket_number"] == "Q-101"
+    assert done_row["room_number"] == "Room 210"
+    assert done_row["completed_at"]  # Manila-time string, e.g. "14:30"
 
 
 def test_issue_ticket_endpoint(client, db_session):

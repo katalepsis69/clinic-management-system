@@ -77,6 +77,7 @@ class Appointment(Base):
     time_slot = Column(String(30), nullable=False)
     status = Column(SQLEnum(AppointmentStatus), default=AppointmentStatus.PENDING)
     reason_for_visit = Column(Text, nullable=True)
+    cancellation_reason = Column(Text, nullable=True)
     created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
 
     # Atomic slot guard: one live appointment per doctor/date/slot (cancelled slots free to rebook).

@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 import secrets
 from typing import Literal, Optional
 import uuid
@@ -8,12 +8,14 @@ from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
 from pydantic import BaseModel, Field
 
+from app.config import get_settings
 from app.database import get_db
 from app.models import Appointment, QueueTicket, QueueStatus, Patient, Doctor, User, UserRole
 from app.auth import get_current_user, get_password_hash, require_roles
 from app.websocket_manager import queue_manager
 
 router = APIRouter(prefix="/api/queue", tags=["Queue Management"])
+settings = get_settings()
 
 
 class IssueTicketRequest(BaseModel):
@@ -81,6 +83,19 @@ def get_live_status(db: Session = Depends(get_db)):
         .order_by(QueueTicket.called_at.desc())
         .first()
     )
+    in_consult = (
+        db.query(QueueTicket)
+        .filter(QueueTicket.status == QueueStatus.IN_CONSULTATION)
+        .order_by(QueueTicket.called_at.desc())
+        .all()
+    )
+    completed = (
+        db.query(QueueTicket)
+        .filter(QueueTicket.status == QueueStatus.COMPLETED)
+        .order_by(QueueTicket.completed_at.desc())
+        .limit(5)
+        .all()
+    )
     waiting = (
         db.query(QueueTicket)
         .filter(QueueTicket.status == QueueStatus.WAITING)
@@ -88,10 +103,32 @@ def get_live_status(db: Session = Depends(get_db)):
         .all()
     )
 
+    def _manila_clock(dt: Optional[datetime]) -> str:
+        if not dt:
+            return ""
+        local = dt if dt.tzinfo else dt.replace(tzinfo=timezone.utc)
+        return (local + timedelta(hours=settings.CLINIC_UTC_OFFSET)).strftime("%H:%M")
+
     return {
         "currently_serving": called.ticket_number if called else "None",
         "currently_serving_id": called.id if called else None,
         "currently_serving_room": called.doctor.room_number if called and called.doctor else "N/A",
+        "currently_serving_status": called.status.value if called else None,
+        "in_consultation_tickets": [
+            {
+                "ticket_number": t.ticket_number,
+                "room_number": t.doctor.room_number if t.doctor else "N/A",
+            }
+            for t in in_consult
+        ],
+        "recently_completed_tickets": [
+            {
+                "ticket_number": t.ticket_number,
+                "room_number": t.doctor.room_number if t.doctor else "N/A",
+                "completed_at": _manila_clock(t.completed_at),
+            }
+            for t in completed
+        ],
         "waiting_count": len(waiting),
         "waiting_tickets": [t.ticket_number for t in waiting],
         "estimated_wait_minutes": len(waiting) * 10,

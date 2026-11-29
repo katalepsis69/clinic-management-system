@@ -125,6 +125,7 @@ def get_my_appointments(
             "time_slot": a.time_slot,
             "status": a.status.value if hasattr(a.status, "value") else str(a.status),
             "reason": a.reason_for_visit,
+            "cancellation_reason": a.cancellation_reason,
         }
         for a in apps
     ]
@@ -308,18 +309,27 @@ def get_doctor_schedule(
     return items
 
 
+class CancelAppointmentRequest(BaseModel):
+    reason: str = Field(min_length=1, max_length=300)
+
+
 @router.post("/{appointment_id}/cancel")
 def cancel_appointment(
     appointment_id: int,
+    data: CancelAppointmentRequest,
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    """Cancel an appointment. The owning patient, the appointment's doctor, or
-    staff/admin may cancel. Reschedule = cancel + book again (the freed slot is
-    immediately bookable thanks to the partial unique index)."""
+    """Cancel an appointment with a required reason. The owning patient, the
+    appointment's doctor, or staff/admin may cancel. Reschedule = cancel + book
+    again (the freed slot is immediately bookable thanks to the partial unique
+    index)."""
     appointment = db.query(Appointment).filter(Appointment.id == appointment_id).first()
     if not appointment:
         raise HTTPException(status_code=404, detail="Appointment not found")
+    reason = data.reason.strip()
+    if not reason:
+        raise HTTPException(status_code=422, detail="Cancellation reason is required")
 
     allowed = False
     if current_user.role in (UserRole.STAFF, UserRole.ADMIN):
@@ -337,5 +347,6 @@ def cancel_appointment(
         raise HTTPException(status_code=409, detail="Appointment is already cancelled")
 
     appointment.status = AppointmentStatus.CANCELLED
+    appointment.cancellation_reason = reason
     db.commit()
     return {"status": "success", "appointment_id": appointment.id, "appointment_status": "cancelled"}
