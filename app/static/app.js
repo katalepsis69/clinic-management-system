@@ -604,6 +604,15 @@
   // Dedicated Role-based Login & Sign Up Portal Logic
   let currentLoginRole = 'patient';
   let currentPortalMode = 'login'; // 'login' | 'register'
+  let demoMode = false;
+
+  // Must match the users seeded by app/seed.py
+  const DEMO_CREDENTIALS = {
+    patient: ['patient@demo.com', 'patient123'],
+    doctor: ['doctor@demo.com', 'doctor123'],
+    staff: ['staff@demo.com', 'staff123'],
+    admin: ['admin@demo.com', 'admin123'],
+  };
 
   const roleMeta = {
     patient: {
@@ -818,6 +827,13 @@
     if (regBtnTextEl) regBtnTextEl.textContent = meta.regBtnText;
     if (emailInput) emailInput.placeholder = meta.emailPlaceholder;
 
+    if (demoMode) {
+      const creds = DEMO_CREDENTIALS[role] || DEMO_CREDENTIALS.patient;
+      const passInput = document.getElementById('portalLoginPassword');
+      if (emailInput) emailInput.value = creds[0];
+      if (passInput) passInput.value = creds[1];
+    }
+
     if (nameInput) {
       const placeholders = {
         patient: 'e.g. Eleanor Vance',
@@ -968,37 +984,6 @@
     }
   }
 
-  function showcaseSelectRole(role, mode) {
-    switchLoginRole(role);
-    switchPortalMode(mode || 'login');
-    const loginCard = document.getElementById('loginGatewayCard');
-    if (loginCard) {
-      loginCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-    if (mode === 'register') {
-      const nameInput = document.getElementById('portalRegFullName');
-      if (nameInput) {
-        setTimeout(() => nameInput.focus(), 350);
-      }
-    } else {
-      const emailInput = document.getElementById('portalLoginEmail');
-      if (emailInput) {
-        setTimeout(() => emailInput.focus(), 350);
-      }
-    }
-  }
-
-  function showcaseOpenChat() {
-    const chatWin = document.getElementById('chatWindow');
-    if (chatWin && chatWin.classList.contains('hidden')) {
-      toggleChat();
-    }
-    const chatInput = document.getElementById('chatInput');
-    if (chatInput) {
-      setTimeout(() => chatInput.focus(), 250);
-    }
-  }
-
   async function handleSetupAdmin(e) {
     e.preventDefault();
     const errEl = document.getElementById('setupAdminErrorMsg');
@@ -1046,13 +1031,8 @@
   // One-tap seeded logins for demo deployments (row is revealed by init()
   // only when /api/auth/setup-status reports demo_mode).
   async function demoLogin(role) {
-    const creds = {
-      patient: ['patient@demo.com', 'patient123'],
-      doctor: ['doctor@demo.com', 'doctor123'],
-      staff: ['staff@demo.com', 'staff123'],
-      admin: ['admin@demo.com', 'admin123'],
-    };
-    const [email, password] = creds[role] || creds.patient;
+    const [email, password] = DEMO_CREDENTIALS[role] || DEMO_CREDENTIALS.patient;
+    switchLoginRole(role);
     try {
       await login(email, password);
     } catch (_) {
@@ -3633,6 +3613,7 @@
     fetch(API.auth.setupStatus).then(r => r.json()).then(s => {
       if (!s) return;
       if (s.demo_mode) {
+        demoMode = true;
         const row = document.getElementById('demoLoginRow');
         if (row) row.classList.remove('hidden');
       }
@@ -3764,8 +3745,6 @@
     loadStaffChatInbox,
     openStaffChatSession,
     openLoginFromChat,
-    showcaseSelectRole,
-    showcaseOpenChat,
     demoLogin,
     openLoginGateway,
     selectRegGender,

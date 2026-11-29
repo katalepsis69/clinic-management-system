@@ -632,183 +632,40 @@
 
         <!-- Demo access: one-tap seeded logins; revealed only when the server
              reports DEMO_MODE (see /api/auth/setup-status). Never for real deployments. -->
-        <div id="demoLoginRow" class="hidden mt-5 pt-4 border-t border-stone-100">
-          <span class="text-[11px] font-bold uppercase tracking-wider text-stone-500 block mb-2">Demo access</span>
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            <button type="button" onclick="window.ClinicApp.demoLogin('patient')" class="btn btn-outline btn-sm text-xs">
-              <svg class="icon w-3.5 h-3.5" aria-hidden="true"><use href="#i-user"/></svg> <span>Patient</span>
-            </button>
-            <button type="button" onclick="window.ClinicApp.demoLogin('doctor')" class="btn btn-outline btn-sm text-xs">
-              <svg class="icon w-3.5 h-3.5" aria-hidden="true"><use href="#i-stethoscope"/></svg> <span>Doctor</span>
-            </button>
-            <button type="button" onclick="window.ClinicApp.demoLogin('staff')" class="btn btn-outline btn-sm text-xs">
-              <svg class="icon w-3.5 h-3.5" aria-hidden="true"><use href="#i-clipboard"/></svg> <span>Staff</span>
-            </button>
-            <button type="button" onclick="window.ClinicApp.demoLogin('admin')" class="btn btn-outline btn-sm text-xs">
-              <svg class="icon w-3.5 h-3.5" aria-hidden="true"><use href="#i-chart"/></svg> <span>Admin</span>
-            </button>
+        <div id="demoLoginRow" class="hidden mt-5">
+          <div class="rounded-2xl bg-stone-50/70 border border-stone-200/60 p-4">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-[11px] font-bold uppercase tracking-[0.14em] text-stone-500">Demo access</span>
+              <span class="text-[10px] font-medium text-stone-600">One tap, seeded data</span>
+            </div>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <button type="button" onclick="window.ClinicApp.demoLogin('patient')" class="btn btn-outline btn-sm flex-col gap-0.5 !py-2.5 text-xs">
+                <svg class="icon w-3.5 h-3.5" aria-hidden="true"><use href="#i-user"/></svg>
+                <span class="font-bold">Patient</span>
+                <span class="text-[10px] font-mono font-normal text-stone-600">patient@demo.com</span>
+              </button>
+              <button type="button" onclick="window.ClinicApp.demoLogin('doctor')" class="btn btn-outline btn-sm flex-col gap-0.5 !py-2.5 text-xs">
+                <svg class="icon w-3.5 h-3.5" aria-hidden="true"><use href="#i-stethoscope"/></svg>
+                <span class="font-bold">Doctor</span>
+                <span class="text-[10px] font-mono font-normal text-stone-600">doctor@demo.com</span>
+              </button>
+              <button type="button" onclick="window.ClinicApp.demoLogin('staff')" class="btn btn-outline btn-sm flex-col gap-0.5 !py-2.5 text-xs">
+                <svg class="icon w-3.5 h-3.5" aria-hidden="true"><use href="#i-clipboard"/></svg>
+                <span class="font-bold">Staff</span>
+                <span class="text-[10px] font-mono font-normal text-stone-600">staff@demo.com</span>
+              </button>
+              <button type="button" onclick="window.ClinicApp.demoLogin('admin')" class="btn btn-outline btn-sm flex-col gap-0.5 !py-2.5 text-xs">
+                <svg class="icon w-3.5 h-3.5" aria-hidden="true"><use href="#i-chart"/></svg>
+                <span class="font-bold">Admin</span>
+                <span class="text-[10px] font-mono font-normal text-stone-600">admin@demo.com</span>
+              </button>
+            </div>
           </div>
         </div>
       </div>
     </div>
       </div>
 
-    <!-- ================================================================= -->
-    <!-- GATEWAY FEATURE SHOWCASE: BENTO GRID -->
-    <!-- ================================================================= -->
-    <div class="max-w-6xl mx-auto mt-12 sm:mt-16 pt-8 border-t border-stone-200/70">
-      <!-- Section Header -->
-      <div class="text-center max-w-2xl mx-auto mb-8 sm:mb-10">
-        <h3 class="text-2xl sm:text-3xl font-extrabold text-stone-900 tracking-tight">Care Operations &amp; Patient Flow</h3>
-        <p class="text-xs sm:text-sm text-stone-500 mt-2 leading-relaxed">
-          Real-time queue dispatching, patient records, cashier desk, and a bilingual AI assistant.
-        </p>
-      </div>
-
-      <!-- Feature Grid: 4 equal cells (the live queue lives in the login panel above) -->
-      <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-2 gap-4 sm:gap-6">
-
-        <!-- Cell 2: Bilingual AI Health Assistant (Double-Bezel) -->
-        <div class="rounded-3xl border border-stone-200/80 p-1.5 bg-stone-100/60 shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-200 group">
-          <div class="rounded-2xl bg-white p-6 sm:p-7 border border-stone-100 flex flex-col justify-between h-full">
-            <div>
-              <div class="w-10 h-10 rounded-xl bg-brand-50 text-brand-700 flex items-center justify-center mb-4 border border-brand-200/60" aria-hidden="true">
-                <svg class="icon w-5 h-5"><use href="#i-bot"/></svg>
-              </div>
-              <div class="flex items-center gap-2 mb-2">
-                <h4 class="text-base font-bold text-stone-900 tracking-tight">AI Virtual Assistant</h4>
-              </div>
-              <p class="text-xs text-stone-600 leading-relaxed">
-                Answers clinic questions in English and Filipino: hours, booking, locations, safe OTC guidance, and local pharmacy availability.
-              </p>
-
-              <div class="mt-4 space-y-1.5 text-[11px] text-stone-500 font-medium">
-                <div class="p-2 rounded-lg bg-stone-50 border border-stone-200/70 truncate flex items-center gap-2">
-                  <span class="w-1.5 h-1.5 rounded-full bg-brand-500 shrink-0"></span>
-                  <span class="truncate">"May doktor po ba para sa bata bukas?"</span>
-                </div>
-                <div class="p-2 rounded-lg bg-stone-50 border border-stone-200/70 truncate flex items-center gap-2">
-                  <span class="w-1.5 h-1.5 rounded-full bg-brand-500 shrink-0"></span>
-                  <span class="truncate">"How much is the cardiology consultation fee?"</span>
-                </div>
-              </div>
-            </div>
-
-            <div class="mt-6 pt-4 border-t border-stone-100">
-              <button type="button" onclick="window.ClinicApp.showcaseOpenChat()" class="btn btn-outline btn-sm w-full !rounded-full justify-between pl-4 pr-2 text-brand-700 hover:bg-brand-50 hover:text-brand-800">
-                <span>Try AI Chat Assistant</span>
-                <span class="w-6 h-6 rounded-full bg-brand-100/70 text-brand-700 flex items-center justify-center">
-                  <svg class="icon w-3.5 h-3.5" aria-hidden="true"><use href="#i-message"/></svg>
-                </span>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Cell 3: Clinical EMR & Prescriptions (Double-Bezel) -->
-        <div class="rounded-3xl border border-stone-200/80 p-1.5 bg-stone-100/60 shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-200 group">
-          <div class="rounded-2xl bg-white p-6 sm:p-7 border border-stone-100 flex flex-col justify-between h-full">
-            <div>
-              <div class="w-10 h-10 rounded-xl bg-violet-50 text-violet-700 flex items-center justify-center mb-4 border border-violet-200/60" aria-hidden="true">
-                <svg class="icon w-5 h-5"><use href="#i-stethoscope"/></svg>
-              </div>
-              <div class="flex items-center gap-2 mb-2">
-                <h4 class="text-base font-bold text-stone-900 tracking-tight">Clinical EMR &amp; Rx</h4>
-              </div>
-              <p class="text-xs text-stone-600 leading-relaxed">
-                Patient medical histories, allergy tracking, and consultation notes, with a unique verification hash recorded on every prescription.
-              </p>
-
-              <div class="mt-4 p-2.5 rounded-xl bg-violet-50/50 border border-violet-100 flex items-center gap-2.5">
-                <svg class="icon w-4 h-4 text-violet-600 shrink-0" aria-hidden="true"><use href="#i-pill"/></svg>
-                <div class="min-w-0">
-                  <span class="text-[11px] font-bold text-violet-900 block truncate">Digital Rx Verification</span>
-                  <span class="text-[10px] font-mono text-violet-700 truncate block">hash: 7f8a...c93b</span>
-                </div>
-              </div>
-            </div>
-
-            <div class="mt-6 pt-4 border-t border-stone-100">
-              <button type="button" onclick="window.ClinicApp.showcaseSelectRole('doctor')" class="btn btn-outline btn-sm w-full !rounded-full justify-between pl-4 pr-2 text-violet-700 hover:bg-violet-50 hover:text-violet-800">
-                <span>Doctor Clinical Console</span>
-                <span class="w-6 h-6 rounded-full bg-violet-100 text-violet-700 flex items-center justify-center">
-                  <svg class="icon w-3.5 h-3.5" aria-hidden="true"><use href="#i-stethoscope"/></svg>
-                </span>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Cell 4: Front Desk Triage & Itemized Billing (Double-Bezel) -->
-        <div class="rounded-3xl border border-stone-200/80 p-1.5 bg-stone-100/60 shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-200 group">
-          <div class="rounded-2xl bg-white p-6 sm:p-7 border border-stone-100 flex flex-col justify-between h-full">
-            <div>
-              <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center mb-4 border border-amber-200/60" aria-hidden="true">
-                <svg class="icon w-5 h-5"><use href="#i-clipboard"/></svg>
-              </div>
-              <div class="flex items-center gap-2 mb-2">
-                <h4 class="text-base font-bold text-stone-900 tracking-tight">Staff Triage &amp; Billing</h4>
-              </div>
-              <p class="text-xs text-stone-600 leading-relaxed">
-                Walk-in patient check-in, immediate queue assignment, itemized invoicing with automated totals, and verified receipt generation.
-              </p>
-
-              <div class="mt-4 p-2.5 rounded-xl bg-amber-50/50 border border-amber-100 flex items-center gap-2.5">
-                <svg class="icon w-4 h-4 text-amber-600 shrink-0" aria-hidden="true"><use href="#i-card"/></svg>
-                <div class="min-w-0">
-                  <span class="text-[11px] font-bold text-amber-900 block truncate">Automated Fee Breakdown</span>
-                  <span class="text-[10px] text-amber-700 truncate block">Consultation + Meds + Lab Fees</span>
-                </div>
-              </div>
-            </div>
-
-            <div class="mt-6 pt-4 border-t border-stone-100">
-              <button type="button" onclick="window.ClinicApp.showcaseSelectRole('staff')" class="btn btn-outline btn-sm w-full !rounded-full justify-between pl-4 pr-2 text-amber-800 hover:bg-amber-50 hover:text-amber-900">
-                <span>Staff &amp; Billing Desk</span>
-                <span class="w-6 h-6 rounded-full bg-amber-100 text-amber-800 flex items-center justify-center">
-                  <svg class="icon w-3.5 h-3.5" aria-hidden="true"><use href="#i-clipboard"/></svg>
-                </span>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Cell 5: Patient Feedback & Real-Time Sentiment Analytics (Double-Bezel) -->
-        <div class="rounded-3xl border border-stone-200/80 p-1.5 bg-stone-100/60 shadow-sm hover:shadow-md hover:-translate-y-1 transition-all duration-200 group">
-          <div class="rounded-2xl bg-white p-6 sm:p-7 border border-stone-100 flex flex-col justify-between h-full">
-            <div>
-              <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-700 flex items-center justify-center mb-4 border border-rose-200/60" aria-hidden="true">
-                <svg class="icon w-5 h-5"><use href="#i-chart"/></svg>
-              </div>
-              <div class="flex items-center gap-2 mb-2">
-                <h4 class="text-base font-bold text-stone-900 tracking-tight">Sentiment &amp; Analytics</h4>
-              </div>
-              <p class="text-xs text-stone-600 leading-relaxed">
-                Automated sentiment scoring on post-consultation reviews. Administrators spot bottlenecks, track satisfaction trends, and review audit logs.
-              </p>
-
-              <div class="mt-4 p-2.5 rounded-xl bg-rose-50/50 border border-rose-100 flex items-center gap-2.5">
-                <svg class="icon w-4 h-4 text-rose-600 shrink-0" aria-hidden="true"><use href="#i-star"/></svg>
-                <div class="min-w-0">
-                  <span class="text-[11px] font-bold text-rose-900 block truncate">Ratings and sentiment, computed live</span>
-                  <span class="text-[10px] text-rose-700 truncate block">From real patient feedback in the Analytics portal</span>
-                </div>
-              </div>
-            </div>
-
-            <div class="mt-6 pt-4 border-t border-stone-100">
-              <button type="button" onclick="window.ClinicApp.showcaseSelectRole('admin')" class="btn btn-outline btn-sm w-full !rounded-full justify-between pl-4 pr-2 text-rose-700 hover:bg-rose-50 hover:text-rose-800">
-                <span>Administrator Console</span>
-                <span class="w-6 h-6 rounded-full bg-rose-100 text-rose-700 flex items-center justify-center">
-                  <svg class="icon w-3.5 h-3.5" aria-hidden="true"><use href="#i-chart"/></svg>
-                </span>
-              </button>
-            </div>
-          </div>
-        </div>
-
-      </div>
-    </div>
   </section>
 
     <!-- ================================================================= -->
