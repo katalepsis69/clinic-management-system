@@ -273,8 +273,7 @@ def register_user(
     if target_role_str not in role_map:
         raise HTTPException(status_code=400, detail="Invalid role")
     user_role = role_map[target_role_str]
-    # Patients activate immediately; doctor, staff, and admin sign-ups require admin approval
-    is_approved = user_role == UserRole.PATIENT
+    is_approved = True
 
     user = User(
         email=email,
@@ -325,13 +324,6 @@ def register_user(
 
     db.commit()
     db.refresh(user)
-
-    if not is_approved:
-        return {
-            "pending_approval": True,
-            "message": "Account request submitted. A clinic administrator must approve it before you can sign in.",
-            "user": _user_profile(user),
-        }
 
     role_val = user.role.value if hasattr(user.role, "value") else str(user.role)
     token = create_access_token({"sub": user.email, "role": role_val})

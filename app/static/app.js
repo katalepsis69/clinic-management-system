@@ -648,14 +648,14 @@
     staff: {
       title: 'Staff & Billing Desk',
       btnText: 'Sign In as Staff',
-      regBtnText: 'Request Staff Account',
+      regBtnText: 'Create Staff Account',
       icon: '#i-clipboard',
       emailPlaceholder: 'staff@onestopdental.com',
     },
     admin: {
       title: 'Administrator Console',
       btnText: 'Sign In as Administrator',
-      regBtnText: 'Request Admin Account',
+      regBtnText: 'Create Admin Account',
       icon: '#i-chart',
       emailPlaceholder: 'admin@onestopdental.com',
     },
@@ -756,8 +756,6 @@
     const step1Panel = document.getElementById('regStep1Panel');
     const patFields = document.getElementById('portalRegPatientFields');
     const docFields = document.getElementById('portalRegDoctorFields');
-    const stfFields = document.getElementById('portalRegStaffFields');
-    const admFields = document.getElementById('portalRegAdminFields');
     const prevBtn = document.getElementById('regPrevBtn');
     const nextBtn = document.getElementById('regNextBtn');
     const submitBtn = document.getElementById('portalRegSubmitBtn');
@@ -798,8 +796,6 @@
     }
 
     if (step1Panel) step1Panel.classList.toggle('hidden', currentRegStep !== 1);
-    if (stfFields) stfFields.classList.toggle('hidden', currentLoginRole !== 'staff' || currentRegStep !== 1);
-    if (admFields) admFields.classList.toggle('hidden', currentLoginRole !== 'admin' || currentRegStep !== 1);
 
     if (patFields) {
       const showPat = currentLoginRole === 'patient' && currentRegStep > 1;
@@ -1092,18 +1088,6 @@
         method: 'POST',
         body: payload,
       });
-
-      if (data.pending_approval) {
-        resetRegisterFormState();
-        switchPortalMode('login');
-        const msg = data.message || 'Account request submitted. An administrator must approve it before you can sign in.';
-        if (infoEl) {
-          infoEl.textContent = msg;
-          infoEl.classList.remove('hidden');
-        }
-        showToast(msg, 'info');
-        return;
-      }
 
       resetRegisterFormState();
       state.user = data.user;

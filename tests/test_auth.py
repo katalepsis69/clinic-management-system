@@ -264,7 +264,7 @@ def test_auth_router_endpoints(db_session):
     assert dup_res.status_code == 400
     assert "already exists" in dup_res.json()["detail"]
 
-    # 8. Doctor, staff, and admin self-registrations require admin approval
+    # 8. Doctor, staff, and admin self-registrations activate immediately
     doc_res = client.post("/api/auth/register", json={
         "email": "dr.house@clinic.test",
         "password": "password123",
@@ -278,10 +278,10 @@ def test_auth_router_endpoints(db_session):
     })
     assert doc_res.status_code == 201
     doc_data = doc_res.json()
-    assert doc_data["pending_approval"] is True
-    assert "access_token" not in doc_data
+    assert doc_data["pending_approval"] is False
+    assert doc_data["access_token"]
     assert doc_data["user"]["role"] == "doctor"
-    assert doc_data["user"]["is_approved"] is False
+    assert doc_data["user"]["is_approved"] is True
     assert doc_data["user"]["doctor_id"] is not None
 
     staff_res = client.post("/api/auth/register", json={
@@ -292,8 +292,9 @@ def test_auth_router_endpoints(db_session):
         "phone": "555-8888",
     })
     assert staff_res.status_code == 201
-    assert staff_res.json()["pending_approval"] is True
-    assert staff_res.json()["user"]["is_approved"] is False
+    assert staff_res.json()["pending_approval"] is False
+    assert staff_res.json()["access_token"]
+    assert staff_res.json()["user"]["is_approved"] is True
 
     admin_res = client.post("/api/auth/register", json={
         "email": "head.admin@clinic.test",
@@ -303,13 +304,15 @@ def test_auth_router_endpoints(db_session):
         "phone": "555-9999",
     })
     assert admin_res.status_code == 201
-    assert admin_res.json()["pending_approval"] is True
-    assert admin_res.json()["user"]["is_approved"] is False
+    assert admin_res.json()["pending_approval"] is False
+    assert admin_res.json()["access_token"]
+    assert admin_res.json()["user"]["is_approved"] is True
 
-    # Pending accounts cannot log in until approved
-    assert client.post("/api/auth/login", json={
-        "email": "head.admin@clinic.test", "password": "password123",
-    }).status_code == 403
+    # Newly registered accounts can log in immediately
+    for email in ("dr.house@clinic.test", "nurse.jackie@clinic.test", "head.admin@clinic.test"):
+        assert client.post("/api/auth/login", json={
+            "email": email, "password": "password123",
+        }).status_code == 200
 
 
 def _client_with_routers(db_session, include_admin=False):
@@ -424,28 +427,26 @@ def test_admin_user_management_endpoints(db_session):
     assert res_new_admin.json()["user"]["role"] == "admin"
     assert res_new_admin.json()["user"]["is_approved"] is True
 
+    # Admin can deactivate, re-approve, and delete accounts
     pend_res = client.post("/api/auth/register", json={
-        "full_name": "Pending Staff", "email": "pending.staff@clinic.test",
+        "full_name": "Staff Toggle", "email": "toggle.staff@clinic.test",
         "password": "password123", "role": "staff",
     })
     pend_id = pend_res.json()["user"]["id"]
+    assert client.post(f"/api/admin/users/{pend_id}/toggle-active", headers=admin_headers).status_code == 200
     assert client.post("/api/auth/login", json={
-        "email": "pending.staff@clinic.test", "password": "password123",
+        "email": "toggle.staff@clinic.test", "password": "password123",
     }).status_code == 403
 
     app_res = client.post(f"/api/admin/users/{pend_id}/approve", headers=admin_headers)
     assert app_res.status_code == 200
     assert app_res.json()["user"]["is_approved"] is True
     assert client.post("/api/auth/login", json={
-        "email": "pending.staff@clinic.test", "password": "password123",
+        "email": "toggle.staff@clinic.test", "password": "password123",
     }).status_code == 200
 
-    rej_res = client.post("/api/auth/register", json={
-        "full_name": "Reject Me", "email": "reject@clinic.test",
-        "password": "password123", "role": "admin",
-    })
-    rej_id = rej_res.json()["user"]["id"]
-    assert client.delete(f"/api/admin/users/{rej_id}", headers=admin_headers).status_code == 200
+    assert client.post(f"/api/admin/users/{pend_id}/toggle-active", headers=admin_headers).status_code == 200
+    assert client.delete(f"/api/admin/users/{pend_id}", headers=admin_headers).status_code == 200
 
 
 def test_auth_cookie_secure_flag_matches_request_scheme(db_session, monkeypatch):

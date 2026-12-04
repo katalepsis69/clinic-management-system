@@ -155,6 +155,7 @@ def test_signup_layout_and_pending_approval_ui():
     assert 'id="regStep1Panel"' in res.text
     assert 'id="regPrevBtn"' in res.text
     assert 'id="regNextBtn"' in res.text
+    assert "Administrator Approval Required" not in res.text
     assert '<option value="admin">Administrator</option>' in res.text
 
     res_app = client.get("/static/app.js")
@@ -162,7 +163,6 @@ def test_signup_layout_and_pending_approval_ui():
     assert "updateRegisterStepUI" in res_app.text
     assert "goToRegStep" in res_app.text
     assert "validateRegStep" in res_app.text
-    assert "pending_approval" in res_app.text
     assert "approveAdminUser" in res_app.text
     assert "advanceServingTicket" in res_app.text
     assert "loadBillingHistory" in res_app.text
