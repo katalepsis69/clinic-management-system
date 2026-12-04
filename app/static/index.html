@@ -183,7 +183,7 @@
     <!-- PORTAL 0: LOGIN GATEWAY (SPLIT: LIVE CLINIC PANEL + FORM) -->
     <!-- ================================================================= -->
     <section id="portal-login" role="tabpanel" aria-label="Clinic Login Portal" class="tab-content hidden w-full py-4 sm:py-8 pb-16 sm:pb-8">
-      <div id="loginSplitGrid" class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-5 gap-6 lg:gap-8 items-center">
+      <div id="loginSplitGrid" class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-5 gap-6 lg:gap-8 items-start">
 
         <!-- Brand panel: identity + the real live queue (wired by app.js) -->
         <div id="loginBrandPanel" class="lg:col-span-2 rounded-3xl border border-stone-800/80 p-1.5 bg-stone-900 shadow-xl relative overflow-hidden">
@@ -312,39 +312,71 @@
           </button>
         </form>
 
-        <!-- Mode 2: Role-Based Sign Up Form -->
-        <form id="portalRegisterForm" onsubmit="window.ClinicApp.handlePortalRegister(event)" class="hidden mt-5 space-y-4">
-          <!-- Card 1: Shared Account Credentials -->
-          <div class="bg-stone-50/70 rounded-2xl p-4 border border-stone-200/60 space-y-3">
-            <div class="flex items-center justify-between">
-              <span class="text-[11px] font-bold uppercase tracking-[0.14em] text-stone-500">01 Account Credentials</span>
-              <span id="regRoleBadge" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-brand-100 text-brand-800">Patient</span>
+        <!-- Mode 2: Role-Based Sign Up Form (Stepped Wizard) -->
+        <form id="portalRegisterForm" novalidate onsubmit="window.ClinicApp.handlePortalRegister(event)" class="hidden mt-5 space-y-4">
+          <!-- Step Indicator (shown for multi-step roles: Patient 1-4, Doctor 1-2) -->
+          <nav id="regStepNav" aria-label="Sign up steps" class="space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span id="regStepSummary" class="font-semibold text-stone-700 tabular-nums">Step 1 of 4</span>
+              <span id="regStepTitle" class="font-medium text-stone-600">Account Credentials</span>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label for="portalRegFullName" class="label !text-xs !mb-1">Full Legal Name *</label>
-                <input type="text" id="portalRegFullName" required placeholder="e.g. Eleanor Vance" class="input !text-sm !py-2 bg-white">
+            <ol id="regStepList" class="grid grid-cols-4 gap-1.5" role="list"></ol>
+          </nav>
+
+          <!-- Step 1: Shared Account Credentials (+ Staff/Admin notice) -->
+          <div id="regStep1Panel" class="space-y-3">
+            <div class="bg-stone-50/70 rounded-2xl p-4 border border-stone-200/60 space-y-3">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-[0.14em] text-stone-600">01 Account Credentials</span>
+                <span id="regRoleBadge" class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-brand-100 text-brand-800">Patient</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="portalRegFullName" class="label !text-xs !mb-1">Full Legal Name *</label>
+                  <input type="text" id="portalRegFullName" required placeholder="e.g. Eleanor Vance" class="input !text-sm !py-2 bg-white">
+                </div>
+                <div>
+                  <label for="portalRegPhone" class="label !text-xs !mb-1">Phone Number *</label>
+                  <input type="tel" id="portalRegPhone" required placeholder="0917 123 4567" class="input !text-sm !py-2 bg-white">
+                </div>
               </div>
               <div>
-                <label for="portalRegPhone" class="label !text-xs !mb-1">Phone Number *</label>
-                <input type="tel" id="portalRegPhone" required placeholder="0917 123 4567" class="input !text-sm !py-2 bg-white">
+                <label for="portalRegEmail" class="label !text-xs !mb-1">Official Email Address *</label>
+                <input type="email" id="portalRegEmail" required autocomplete="email" placeholder="your.name@example.com" class="input !text-sm !py-2 bg-white">
+              </div>
+              <div>
+                <label for="portalRegPassword" class="label !text-xs !mb-1">Password (Min. 6 chars) *</label>
+                <input type="password" id="portalRegPassword" required minlength="6" autocomplete="new-password" placeholder="••••••••" class="input !text-sm !py-2 bg-white">
               </div>
             </div>
-            <div>
-              <label for="portalRegEmail" class="label !text-xs !mb-1">Official Email Address *</label>
-              <input type="email" id="portalRegEmail" required autocomplete="email" placeholder="your.name@example.com" class="input !text-sm !py-2 bg-white">
+
+            <!-- Role-Specific: Staff & Admin Approval Notice (1-step flows) -->
+            <div id="portalRegStaffFields" class="hidden">
+              <div class="p-3.5 rounded-2xl bg-amber-50/80 border border-amber-200/80 flex items-start gap-2.5 text-xs">
+                <svg class="icon w-4 h-4 text-amber-700 shrink-0 mt-0.5" aria-hidden="true"><use href="#i-clipboard"/></svg>
+                <div class="min-w-0">
+                  <span class="font-bold text-amber-950 block">Administrator Approval Required</span>
+                  <span class="text-amber-800 text-[11px] block mt-0.5">Staff requests stay pending until an existing clinic administrator approves your account in Analytics &gt; User Management.</span>
+                </div>
+              </div>
             </div>
-            <div>
-              <label for="portalRegPassword" class="label !text-xs !mb-1">Password (Min. 6 chars) *</label>
-              <input type="password" id="portalRegPassword" required minlength="6" autocomplete="new-password" placeholder="••••••••" class="input !text-sm !py-2 bg-white">
+
+            <div id="portalRegAdminFields" class="hidden">
+              <div class="p-3.5 rounded-2xl bg-rose-50/80 border border-rose-200/80 flex items-start gap-2.5 text-xs">
+                <svg class="icon w-4 h-4 text-rose-700 shrink-0 mt-0.5" aria-hidden="true"><use href="#i-chart"/></svg>
+                <div class="min-w-0">
+                  <span class="font-bold text-rose-950 block">Administrator Approval Required</span>
+                  <span class="text-rose-800 text-[11px] block mt-0.5">Administrator sign-up requests stay pending until an existing administrator approves them. On a fresh database, use First-Run Setup.</span>
+                </div>
+              </div>
             </div>
           </div>
 
-          <!-- Role-Specific: Patient Demographics & Medical History -->
-          <div id="portalRegPatientFields" class="space-y-3">
-            <!-- Patient Card 1: Clinical Demographics -->
-            <div class="bg-stone-50/70 rounded-2xl p-4 border border-stone-200/60 space-y-3">
-              <span class="text-[11px] font-bold uppercase tracking-[0.14em] text-stone-500 block">02 Clinical Demographics</span>
+          <!-- Role-Specific: Patient Demographics & Medical History (Steps 2-4) -->
+          <div id="portalRegPatientFields" class="hidden space-y-3">
+            <!-- Patient Step 2: Clinical Demographics -->
+            <div data-reg-step="2" class="hidden bg-stone-50/70 rounded-2xl p-4 border border-stone-200/60 space-y-3">
+              <span class="text-[11px] font-bold uppercase tracking-[0.14em] text-stone-600 block">02 Clinical Demographics</span>
               <div>
                 <label for="portalRegDob" class="label !text-xs !mb-1">Date of Birth</label>
                 <input type="date" id="portalRegDob" class="input !text-sm !py-2 bg-white">
@@ -378,9 +410,9 @@
               </div>
             </div>
 
-            <!-- Patient Card 2: Medical History & Allergies -->
-            <div class="bg-stone-50/70 rounded-2xl p-4 border border-stone-200/60 space-y-3">
-              <span class="text-[11px] font-bold uppercase tracking-[0.14em] text-stone-500 block">03 Clinical History & Allergies</span>
+            <!-- Patient Step 3: Medical History & Allergies -->
+            <div data-reg-step="3" class="hidden bg-stone-50/70 rounded-2xl p-4 border border-stone-200/60 space-y-3">
+              <span class="text-[11px] font-bold uppercase tracking-[0.14em] text-stone-600 block">03 Clinical History &amp; Allergies</span>
               <div>
                 <label for="portalRegCustomAllergies" class="label !text-xs !mb-1.5">Known Allergies</label>
                 <div class="flex flex-wrap gap-1.5 mb-2" id="regAllergyPresetChips">
@@ -395,7 +427,7 @@
                 <input type="hidden" id="portalRegAllergies" value="">
               </div>
               <div>
-                <label for="portalRegCustomHistory" class="label !text-xs !mb-1.5">Medical Conditions & History</label>
+                <label for="portalRegCustomHistory" class="label !text-xs !mb-1.5">Medical Conditions &amp; History</label>
                 <div class="flex flex-wrap gap-1.5 mb-2" id="regHistoryPresetChips">
                   <button type="button" onclick="window.ClinicApp.toggleRegHistoryChip('Hypertension')" data-chip="Hypertension" class="tag-chip">+ Hypertension</button>
                   <button type="button" onclick="window.ClinicApp.toggleRegHistoryChip('Diabetes')" data-chip="Diabetes" class="tag-chip">+ Diabetes</button>
@@ -408,9 +440,9 @@
               </div>
             </div>
 
-            <!-- Patient Card 3: Emergency Contact -->
-            <div class="bg-stone-50/70 rounded-2xl p-4 border border-stone-200/60 space-y-3">
-              <span class="text-[11px] font-bold uppercase tracking-[0.14em] text-stone-500 block">04 Emergency Contact</span>
+            <!-- Patient Step 4: Emergency Contact -->
+            <div data-reg-step="4" class="hidden bg-stone-50/70 rounded-2xl p-4 border border-stone-200/60 space-y-3">
+              <span class="text-[11px] font-bold uppercase tracking-[0.14em] text-stone-600 block">04 Emergency Contact</span>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label for="portalRegEmergencyName" class="label !text-xs !mb-1">Contact Name</label>
@@ -424,10 +456,10 @@
             </div>
           </div>
 
-          <!-- Role-Specific: Doctor Credentials -->
+          <!-- Role-Specific: Doctor Credentials (Step 2) -->
           <div id="portalRegDoctorFields" class="hidden space-y-3">
-            <div class="bg-stone-50/70 rounded-2xl p-4 border border-stone-200/60 space-y-3">
-              <span class="text-[11px] font-bold uppercase tracking-[0.14em] text-stone-500 block">02 Clinical Practice & Credentials</span>
+            <div data-reg-step="2" class="hidden bg-stone-50/70 rounded-2xl p-4 border border-stone-200/60 space-y-3">
+              <span class="text-[11px] font-bold uppercase tracking-[0.14em] text-stone-600 block">02 Clinical Practice &amp; Credentials</span>
               <div>
                 <label for="portalRegSpecialization" class="label !text-xs !mb-1.5">Specialization *</label>
                 <div class="flex flex-wrap gap-1.5 mb-2" id="regDoctorSpecChips">
@@ -468,32 +500,19 @@
             </div>
           </div>
 
-          <!-- Role-Specific: Staff & Admin Approval Notice -->
-          <div id="portalRegStaffFields" class="hidden">
-            <div class="p-3.5 rounded-2xl bg-amber-50/80 border border-amber-200/80 flex items-start gap-2.5 text-xs">
-              <svg class="icon w-4 h-4 text-amber-700 shrink-0 mt-0.5" aria-hidden="true"><use href="#i-clipboard"/></svg>
-              <div class="min-w-0">
-                <span class="font-bold text-amber-950 block">Administrator Approval Required</span>
-                <span class="text-amber-800 text-[11px] block mt-0.5">Staff requests stay pending until an existing clinic administrator approves your account in Analytics &gt; User Management.</span>
-              </div>
-            </div>
+          <!-- Step Navigation & Submit Controls -->
+          <div id="regStepActions" class="flex items-center gap-2.5 pt-1">
+            <button type="button" id="regPrevBtn" onclick="window.ClinicApp.prevRegStep()" class="btn btn-outline hidden shrink-0">
+              Back
+            </button>
+            <button type="button" id="regNextBtn" onclick="window.ClinicApp.nextRegStep()" class="btn btn-primary flex-1 font-semibold shadow-md shadow-brand-900/15">
+              Next
+            </button>
+            <button type="submit" id="portalRegSubmitBtn" class="btn btn-primary flex-1 !py-3 !rounded-xl font-semibold shadow-md shadow-brand-900/15 hidden inline-flex items-center justify-center gap-2">
+              <svg class="icon w-4 h-4" aria-hidden="true"><use href="#i-user"/></svg>
+              <span id="portalRegBtnText">Create Patient Account</span>
+            </button>
           </div>
-
-          <div id="portalRegAdminFields" class="hidden">
-            <div class="p-3.5 rounded-2xl bg-rose-50/80 border border-rose-200/80 flex items-start gap-2.5 text-xs">
-              <svg class="icon w-4 h-4 text-rose-700 shrink-0 mt-0.5" aria-hidden="true"><use href="#i-chart"/></svg>
-              <div class="min-w-0">
-                <span class="font-bold text-rose-950 block">Administrator Approval Required</span>
-                <span class="text-rose-800 text-[11px] block mt-0.5">Administrator sign-up requests stay pending until an existing administrator approves them. On a fresh database, use First-Run Setup.</span>
-              </div>
-            </div>
-          </div>
-
-          <!-- Submit Register Button -->
-          <button type="submit" id="portalRegSubmitBtn" class="btn btn-primary w-full !py-3 !rounded-xl font-semibold shadow-md shadow-brand-900/15 inline-flex items-center justify-center gap-2">
-            <svg class="icon w-4 h-4" aria-hidden="true"><use href="#i-user"/></svg>
-            <span id="portalRegBtnText">Create Patient Account</span>
-          </button>
         </form>
 
         <!-- Demo access: one-tap seeded logins; revealed only when the server

@@ -604,7 +604,23 @@
   // Dedicated Role-based Login & Sign Up Portal Logic
   let currentLoginRole = 'patient';
   let currentPortalMode = 'login'; // 'login' | 'register'
+  let currentRegStep = 1;
   let demoMode = false;
+
+  const REG_STEPS = {
+    patient: [
+      { num: 1, short: 'Account', title: 'Account Credentials' },
+      { num: 2, short: 'Profile', title: 'Clinical Demographics' },
+      { num: 3, short: 'History', title: 'Clinical History & Allergies' },
+      { num: 4, short: 'Emergency', title: 'Emergency Contact' },
+    ],
+    doctor: [
+      { num: 1, short: 'Account', title: 'Account Credentials' },
+      { num: 2, short: 'Practice', title: 'Clinical Practice & Credentials' },
+    ],
+    staff: [{ num: 1, short: 'Account', title: 'Account Credentials' }],
+    admin: [{ num: 1, short: 'Account', title: 'Account Credentials' }],
+  };
 
   // Must match the users seeded by app/seed.py
   const DEMO_CREDENTIALS = {
@@ -685,6 +701,8 @@
       }
       if (loginForm) loginForm.classList.add('hidden');
       if (regForm) regForm.classList.remove('hidden');
+      currentRegStep = 1;
+      updateRegisterStepUI();
     } else {
       if (signInBtn) {
         signInBtn.className = activeCls;
@@ -699,6 +717,129 @@
     }
 
     updatePortalHeader();
+  }
+
+  function getRegStepsForRole(role) {
+    return REG_STEPS[role] || REG_STEPS.patient;
+  }
+
+  function validateRegStep(stepNum) {
+    if (stepNum !== 1) return true;
+    const ids = ['portalRegFullName', 'portalRegPhone', 'portalRegEmail', 'portalRegPassword'];
+    const errEl = document.getElementById('portalLoginErrorMsg');
+    for (const id of ids) {
+      const el = document.getElementById(id);
+      if (el && !el.checkValidity()) {
+        if (errEl) {
+          errEl.textContent = el.validationMessage || 'Complete the required account fields before continuing.';
+          errEl.classList.remove('hidden');
+        }
+        el.focus();
+        el.reportValidity();
+        return false;
+      }
+    }
+    if (errEl) errEl.classList.add('hidden');
+    return true;
+  }
+
+  function updateRegisterStepUI() {
+    const steps = getRegStepsForRole(currentLoginRole);
+    const total = steps.length;
+    if (currentRegStep < 1) currentRegStep = 1;
+    if (currentRegStep > total) currentRegStep = total;
+
+    const stepNav = document.getElementById('regStepNav');
+    const stepSummary = document.getElementById('regStepSummary');
+    const stepTitle = document.getElementById('regStepTitle');
+    const stepList = document.getElementById('regStepList');
+    const step1Panel = document.getElementById('regStep1Panel');
+    const patFields = document.getElementById('portalRegPatientFields');
+    const docFields = document.getElementById('portalRegDoctorFields');
+    const stfFields = document.getElementById('portalRegStaffFields');
+    const admFields = document.getElementById('portalRegAdminFields');
+    const prevBtn = document.getElementById('regPrevBtn');
+    const nextBtn = document.getElementById('regNextBtn');
+    const submitBtn = document.getElementById('portalRegSubmitBtn');
+
+    const activeStepMeta = steps[currentRegStep - 1] || steps[0];
+    if (stepNav) stepNav.classList.toggle('hidden', total <= 1);
+    if (stepSummary) stepSummary.textContent = `Step ${currentRegStep} of ${total}`;
+    if (stepTitle) stepTitle.textContent = activeStepMeta.title;
+
+    if (stepList && total > 1) {
+      stepList.className = total === 2 ? 'grid grid-cols-2 gap-1.5' : 'grid grid-cols-4 gap-1.5';
+      stepList.innerHTML = steps.map(s => {
+        const isActive = s.num === currentRegStep;
+        const isDone = s.num < currentRegStep;
+        const btnCls = isActive
+          ? 'border-brand-600 bg-brand-50 text-brand-900 font-bold'
+          : isDone
+            ? 'border-brand-200 bg-white text-stone-800 font-semibold hover:bg-stone-50'
+            : 'border-stone-200 bg-stone-50 text-stone-600 font-medium hover:bg-stone-100';
+        const badgeCls = isActive
+          ? 'bg-brand-600 text-white'
+          : isDone
+            ? 'bg-brand-100 text-brand-800'
+            : 'bg-stone-200 text-stone-700';
+        return `
+          <li>
+            <button type="button" onclick="window.ClinicApp.goToRegStep(${s.num})"
+              ${isActive ? 'aria-current="step"' : ''}
+              aria-label="Step ${s.num}: ${escapeHTML(s.title)}"
+              class="w-full min-h-[44px] px-2 py-1.5 rounded-xl border text-left flex items-center gap-1.5 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 ${btnCls}">
+              <span class="w-5 h-5 rounded-full text-[11px] font-bold flex items-center justify-center shrink-0 tabular-nums ${badgeCls}">${s.num}</span>
+              <span class="text-[11px] leading-tight truncate">${escapeHTML(s.short)}</span>
+            </button>
+          </li>`;
+      }).join('');
+    } else if (stepList) {
+      stepList.innerHTML = '';
+    }
+
+    if (step1Panel) step1Panel.classList.toggle('hidden', currentRegStep !== 1);
+    if (stfFields) stfFields.classList.toggle('hidden', currentLoginRole !== 'staff' || currentRegStep !== 1);
+    if (admFields) admFields.classList.toggle('hidden', currentLoginRole !== 'admin' || currentRegStep !== 1);
+
+    if (patFields) {
+      const showPat = currentLoginRole === 'patient' && currentRegStep > 1;
+      patFields.classList.toggle('hidden', !showPat);
+      patFields.querySelectorAll('[data-reg-step]').forEach(el => {
+        el.classList.toggle('hidden', Number(el.getAttribute('data-reg-step')) !== currentRegStep);
+      });
+    }
+
+    if (docFields) {
+      const showDoc = currentLoginRole === 'doctor' && currentRegStep > 1;
+      docFields.classList.toggle('hidden', !showDoc);
+      docFields.querySelectorAll('[data-reg-step]').forEach(el => {
+        el.classList.toggle('hidden', Number(el.getAttribute('data-reg-step')) !== currentRegStep);
+      });
+    }
+
+    if (prevBtn) prevBtn.classList.toggle('hidden', currentRegStep <= 1);
+    if (nextBtn) nextBtn.classList.toggle('hidden', currentRegStep >= total);
+    if (submitBtn) submitBtn.classList.toggle('hidden', currentRegStep < total);
+  }
+
+  function goToRegStep(stepNum, skipValidation = false) {
+    const steps = getRegStepsForRole(currentLoginRole);
+    const target = Math.max(1, Math.min(steps.length, Number(stepNum) || 1));
+    if (!skipValidation && target > currentRegStep && !validateRegStep(currentRegStep)) {
+      return;
+    }
+    const errEl = document.getElementById('portalLoginErrorMsg');
+    if (errEl) errEl.classList.add('hidden');
+    currentRegStep = target;
+    updateRegisterStepUI();
+  }
+
+  function prevRegStep() {
+    goToRegStep(currentRegStep - 1, true);
+  }
+
+  function nextRegStep() {
+    goToRegStep(currentRegStep + 1, false);
   }
 
   // Registration Interactive State & Micro-Component Helpers
@@ -855,17 +996,8 @@
       roleBadge.className = `text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${roleColors[role] || 'bg-brand-100 text-brand-800'}`;
     }
 
-    // Toggle role-specific registration fields
-    const patFields = document.getElementById('portalRegPatientFields');
-    const docFields = document.getElementById('portalRegDoctorFields');
-    const stfFields = document.getElementById('portalRegStaffFields');
-    const admFields = document.getElementById('portalRegAdminFields');
-
-    if (patFields) patFields.classList.toggle('hidden', role !== 'patient');
-    if (docFields) docFields.classList.toggle('hidden', role !== 'doctor');
-    if (stfFields) stfFields.classList.toggle('hidden', role !== 'staff');
-    if (admFields) admFields.classList.toggle('hidden', role !== 'admin');
-
+    currentRegStep = 1;
+    updateRegisterStepUI();
     updatePortalHeader();
 
     const errEl = document.getElementById('portalLoginErrorMsg');
@@ -901,10 +1033,22 @@
     updateRegHistoryChipsUI();
     selectRegGender('');
     selectRegBlood('');
+    currentRegStep = 1;
+    updateRegisterStepUI();
   }
 
   async function handlePortalRegister(e) {
     e.preventDefault();
+    const steps = getRegStepsForRole(currentLoginRole);
+    if (currentRegStep < steps.length) {
+      nextRegStep();
+      return;
+    }
+    if (!validateRegStep(1)) {
+      goToRegStep(1, true);
+      validateRegStep(1);
+      return;
+    }
     const errEl = document.getElementById('portalLoginErrorMsg');
     const infoEl = document.getElementById('portalLoginInfoMsg');
     if (errEl) errEl.classList.add('hidden');
@@ -3970,6 +4114,9 @@
     toggleRegHistoryChip,
     selectRegSpecialization,
     selectRegFee,
+    goToRegStep,
+    prevRegStep,
+    nextRegStep,
     installPWA,
     dismissPWABanner,
     dismissAppSkeleton,

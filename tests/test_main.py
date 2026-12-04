@@ -148,12 +148,20 @@ def test_boot_avoids_double_reload_and_skeleton_jump():
 def test_signup_layout_and_pending_approval_ui():
     res = client.get("/")
     assert res.status_code == 200
-    assert 'id="loginSplitGrid" class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-5 gap-6 lg:gap-8 items-center"' in res.text
+    assert 'id="loginSplitGrid" class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-5 gap-6 lg:gap-8 items-start"' in res.text
     assert 'id="portalLoginInfoMsg"' in res.text
+    assert 'id="regStepNav"' in res.text
+    assert 'id="regStepList"' in res.text
+    assert 'id="regStep1Panel"' in res.text
+    assert 'id="regPrevBtn"' in res.text
+    assert 'id="regNextBtn"' in res.text
     assert '<option value="admin">Administrator</option>' in res.text
 
     res_app = client.get("/static/app.js")
     assert res_app.status_code == 200
+    assert "updateRegisterStepUI" in res_app.text
+    assert "goToRegStep" in res_app.text
+    assert "validateRegStep" in res_app.text
     assert "pending_approval" in res_app.text
     assert "approveAdminUser" in res_app.text
     assert "advanceServingTicket" in res_app.text
